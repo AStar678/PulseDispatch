@@ -1,0 +1,28 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# macOS / Editor
+.DS_Store
+.vscode/
+.idea/
+*.bak_*
+*.swp
+
+# Raw Large Datasets (processed .npz tensors are included)
+data/sf_ems_2021_2024.csv.gz
+data/**/raw/
+*.zip
+*.tar.gz
+*.parquet
+*.csv
+
+# Logs & temporary files
+*.log
+*.tmp
+nohup.out

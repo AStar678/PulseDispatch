@@ -1,0 +1,28 @@
+{
+  "cpu_threads": 4,
+  "STCountNet_2h_single_step": {
+    "mean_ms": 3.511,
+    "p50_ms": 3.493,
+    "p95_ms": 3.687
+  },
+  "STCountNet_30m_single_step": {
+    "mean_ms": 4.581,
+    "p50_ms": 4.541,
+    "p95_ms": 4.843
+  },
+  "MaskablePPO_single_step": {
+    "mean_ms": 0.068,
+    "p50_ms": 0.067,
+    "p95_ms": 0.069
+  },
+  "DA_TTA_single_step": {
+    "mean_ms": 0.019,
+    "p50_ms": 0.019,
+    "p95_ms": 0.019
+  },
+  "file_sizes_kb": {
+    "stcountnet_8zones_2h_best.pt": 517.9,
+    "stcountnet_8zones_30m_best.pt": 632.7,
+    "maskable_ppo_30m_best.pt": 123.0
+  }
+}

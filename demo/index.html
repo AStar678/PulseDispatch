@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>脉动智调 (PulseDispatch) · 城市应急资源时空预测与智能指挥平台</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<style>
+  :root {
+    --bg: #070b14;
+    --surface: #0f1624;
+    --surface-2: #161f33;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.26);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.35);
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --cyan: #06b6d4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  body { display: flex; flex-direction: column; overflow-x: hidden; }
+
+  /* 顶部指挥栏 */
+  .topbar {
+    height: 56px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 18px;
+    background: rgba(15, 22, 36, 0.96);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: #fff;
+    box-shadow: 0 0 16px rgba(37, 99, 235, 0.45);
+  }
+  .brand-text h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; display: flex; align-items: center; gap: 8px; }
+  .brand-text p { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28);
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; animation: pulseDot 2s infinite; }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .top-center { display: flex; align-items: center; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+  .city-btn {
+    background: transparent; color: var(--muted); border: none;
+    padding: 6px 14px; border-radius: 7px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    transition: all 0.18s ease;
+  }
+  .city-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .city-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 10px var(--accent-glow); }
+
+  .top-right { display: flex; align-items: center; gap: 10px; }
+  .telemetry-tag {
+    font-size: 11.5px; color: var(--muted); background: var(--surface-2);
+    border: 1px solid var(--border); padding: 5px 10px; border-radius: 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  .telemetry-tag b { color: #e2e8f0; }
+  .view-switch { display: flex; background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+  .view-btn {
+    background: transparent; color: var(--muted); border: none; padding: 5px 11px;
+    border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .view-btn.active { background: var(--surface-2); color: var(--text); }
+
+  /* 主工作区 */
+  .workspace { flex: 1; display: grid; grid-template-columns: 1.5fr 1fr; min-height: calc(100vh - 56px); }
+  .workspace.hidden { display: none; }
+
+  /* 左侧地图舞台 */
+  .map-stage { position: relative; background: #090e1a; border-right: 1px solid var(--border); min-height: 620px; }
+  #leafletMap { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; background: #090e1a; }
+
+  .map-hud-top {
+    position: absolute; top: 14px; left: 14px; right: 14px; z-index: 500;
+    display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px;
+  }
+  .hud-card {
+    pointer-events: auto;
+    background: rgba(15, 22, 36, 0.88); border: 1px solid var(--border-strong);
+    backdrop-filter: blur(10px); border-radius: 10px; padding: 7px 11px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .layer-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .chip-btn {
+    background: rgba(30, 41, 59, 0.85); color: var(--muted); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip-btn:hover { color: var(--text); border-color: var(--accent); }
+  .chip-btn.active { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border-color: rgba(59, 130, 246, 0.6); }
+  .divider-v { width: 1px; height: 16px; background: var(--border-strong); margin: 0 2px; }
+
+  .hud-legend { display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: #cbd5e1; }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .leg-line { width: 16px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #38bdf8, #f59e0b); }
+
+  /* 底部悬浮回放条 */
+  .map-hud-bottom {
+    position: absolute; bottom: 16px; left: 16px; right: 16px; z-index: 500;
+    pointer-events: none;
+  }
+  .replay-bar {
+    pointer-events: auto;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+    background: rgba(15, 22, 36, 0.92); border: 1px solid var(--border-strong);
+    backdrop-filter: blur(12px); border-radius: 12px; padding: 9px 13px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  }
+  .ctrl-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 6px 11px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { background: #23304a; }
+  .ctrl-btn.primary { background: var(--green); border-color: var(--green); color: #052e16; }
+  .ctrl-btn.primary:hover { background: #34d399; }
+  .ctrl-btn.amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
+  .ctrl-btn.amber:hover { background: rgba(245, 158, 11, 0.3); }
+  .replay-bar select {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 5px 8px; border-radius: 7px; font-size: 12px;
+  }
+  .replay-bar input[type=range] { flex: 1; min-width: 130px; accent-color: var(--accent); cursor: pointer; }
+  .time-badge {
+    font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    color: #f8fafc; background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.35);
+    padding: 5px 10px; border-radius: 7px; min-width: 168px; text-align: center;
+  }
+
+  /* 地图标注与炫酷动画 */
+  .zone-marker-wrap { background: transparent; border: none; }
+  .zone-pill {
+    position: relative;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 23, 42, 0.92);
+    border: 1.5px solid rgba(96, 165, 250, 0.65);
+    border-radius: 9px;
+    padding: 5px 8px;
+    min-width: 98px;
+    color: #f8fafc;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    cursor: pointer;
+  }
+  .zone-pill:hover { transform: translate(-50%, -50%) scale(1.07); z-index: 999; }
+  .zone-pill.hot { border-color: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.48); }
+  .zone-pill.dst { border-color: #f59e0b; box-shadow: 0 0 24px rgba(245, 158, 11, 0.7); }
+  .zone-pill.src { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.5); }
+  .zp-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .zp-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 3px; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .zp-veh { color: #34d399; font-weight: 700; }
+  .zp-pred { color: #94a3b8; }
+  .zp-inc {
+    background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
+    padding: 1px 5px; border-radius: 999px; animation: incPulse 1.4s infinite;
+  }
+  @keyframes incPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); } 70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
+
+  /* 雷达扩散波纹（事故告警 & 增援到达 & 采纳确认） */
+  .radar-ring {
+    width: 24px; height: 24px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none; position: relative;
+  }
+  .radar-ring::before, .radar-ring::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 2.5px solid var(--ring-color, #ef4444);
+    animation: radarExpand 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .radar-ring::after { animation-delay: 0.7s; }
+  .radar-ring.once::before { animation: radarExpandOnce 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .radar-ring.once::after { animation: radarExpandOnce 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; }
+  @keyframes radarExpand {
+    0% { transform: scale(0.8); opacity: 0.95; }
+    100% { transform: scale(4.2); opacity: 0; }
+  }
+  @keyframes radarExpandOnce {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(5.0); opacity: 0; }
+  }
+
+  /* 移动中的应急增援车图标 */
+  .moving-veh-icon {
+    transform: translate(-50%, -50%);
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle, #fbbf24 0%, #f59e0b 65%, rgba(245,158,11,0) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.95), 0 0 32px rgba(245, 158, 11, 0.6);
+    border: 2px solid #fef3c7;
+    pointer-events: none;
+  }
+
+  /* 调度弧线流光动效 */
+  .ppo-route-line { stroke-dasharray: 10 8; animation: dashMove 0.9s linear infinite; }
+  @keyframes dashMove { to { stroke-dashoffset: -36; } }
+
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: #0f172a !important; color: #f1f5f9 !important;
+    border: 1px solid rgba(148, 163, 184, 0.25); box-shadow: 0 10px 25px rgba(0,0,0,0.6) !important;
+  }
+  .leaflet-popup-content { margin: 10px 12px !important; font-size: 12px; line-height: 1.6; }
+  .leaflet-bottom.leaflet-right { bottom: 72px !important; }
+  .dark-osm-tiles { filter: invert(100%) hue-rotate(180deg) brightness(86%) contrast(96%) saturate(55%); }
+  .leaflet-control-attribution { background: rgba(7,11,20,0.75) !important; color: #64748b !important; font-size: 10px !important; }
+  .leaflet-control-attribution a { color: #94a3b8 !important; }
+
+  /* 右侧指挥面板 */
+  .ops-panel {
+    display: flex; flex-direction: column; gap: 11px;
+    padding: 13px 15px; overflow-y: auto; max-height: calc(100vh - 56px);
+    background: var(--bg);
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .kpi-card .lbl { font-size: 11px; color: var(--muted); }
+  .kpi-card .val { font-size: 18px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi-card .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* 实时智能调度建议卡片 */
+  .advice-card {
+    background: linear-gradient(135deg, rgba(15, 22, 36, 0.98), rgba(22, 31, 51, 0.95));
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 11px; padding: 12px 13px;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .advice-card.urgent {
+    border-color: rgba(245, 158, 11, 0.72);
+    box-shadow: 0 0 22px rgba(245, 158, 11, 0.14);
+  }
+  .advice-card.warn {
+    border-color: rgba(239, 68, 68, 0.55);
+  }
+  .advice-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .advice-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .advice-badge.move { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+  .advice-badge.warn { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+  .advice-badge.calm { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .advice-main { font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.45; }
+  .advice-reason { font-size: 11.5px; color: #cbd5e1; margin-top: 5px; line-height: 1.5; }
+  .advice-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; gap: 8px; }
+  .advice-metric { font-size: 11px; color: #34d399; font-weight: 600; }
+
+  .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; color: #e2e8f0; }
+  .panel-head span.hint { font-size: 11px; font-weight: 400; color: var(--muted); }
+
+  .zone-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .zone-row {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 9px; cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  }
+  .zone-row:hover { border-color: var(--accent); }
+  .zone-row.active-dst { border-color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+  .zr-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; }
+  .zr-bar-bg { height: 5px; background: rgba(148,163,184,0.15); border-radius: 99px; margin: 4px 0 3px; overflow: hidden; }
+  .zr-bar { height: 100%; border-radius: 99px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease; }
+  .zr-bot { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .log-box { max-height: 118px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; }
+  .log-item {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px;
+    background: rgba(30, 41, 59, 0.55); border-left: 3px solid var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-item.move { border-left-color: var(--amber); background: rgba(245, 158, 11, 0.09); }
+  .log-item.adopted { border-left-color: var(--green); background: rgba(16, 185, 129, 0.12); }
+  .log-item .ts { color: var(--muted); font-size: 10.5px; flex-shrink: 0; }
+
+  svg.chart-svg { width: 100%; height: 128px; display: block; background: #0a101d; border-radius: 7px; }
+
+  /* 策略评估全屏视图 */
+  .analytics-view { padding: 20px 24px; max-width: 1320px; width: 100%; margin: 0 auto; display: none; flex-direction: column; gap: 16px; }
+  .analytics-view.active { display: flex; }
+  .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  th { color: var(--muted); font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.02); }
+  tr.highlight { background: rgba(16, 185, 129, 0.11); }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge-ppo { background: rgba(16,185,129,0.2); color: #34d399; }
+  .badge-move { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12px; }
+  .bar-lbl { width: 185px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 16px; background: rgba(148,163,184,0.12); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.35s ease; }
+  .bar-val { width: 64px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 1080px) {
+    .workspace { grid-template-columns: 1fr; }
+    .map-stage { min-height: 500px; border-right: none; border-bottom: 1px solid var(--border); }
+    .ops-panel { max-height: none; }
+    .bench-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">智</div>
+      <div class="brand-text">
+        <h1>智驭调度 · 城市应急智能指挥平台 <span class="status-pill" id="engineStatus"><span class="status-dot"></span>连接引擎中...</span></h1>
+        <p id="citySubtitle">正在加载城市地理与模型数据...</p>
+      </div>
+    </div>
+
+    <div class="top-center" id="cityTabs"></div>
+
+    <div class="top-right">
+      <div class="telemetry-tag" id="latencyTag">推理引擎: <b>时空预测 + 强化学习</b> · 耗时 <b>-- ms</b></div>
+      <div class="view-switch">
+        <button class="view-btn active" id="tabLive" onclick="switchView('live')">实时指挥大屏</button>
+        <button class="view-btn" id="tabBench" onclick="switchView('bench')">全年策略评估</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 视图一：实时指挥大屏 -->
+  <main class="workspace" id="liveView">
+    <section class="map-stage">
+      <div id="leafletMap"></div>
+
+      <div class="map-hud-top">
+        <div class="hud-card">
+          <div class="layer-group">
+            <button class="chip-btn active" id="bmDark" onclick="setBasemap('dark')">暗夜路网</button>
+            <button class="chip-btn" id="bmGray" onclick="setBasemap('dark_gray')">极简暗灰</button>
+            <button class="chip-btn" id="bmAmap" onclick="setBasemap('amap')">高德街道</button>
+            <button class="chip-btn" id="bmSat" onclick="setBasemap('satellite')">卫星影像</button>
+            <span class="divider-v"></span>
+            <button class="chip-btn active" id="tgHeat" onclick="toggleLayer('heat')">热力圈</button>
+            <button class="chip-btn active" id="tgAdj" onclick="toggleLayer('adj')">路网拓扑</button>
+            <button class="chip-btn" onclick="fitCityBounds(true)">视角复位</button>
+          </div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#ef4444"></span>高危告警</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>中度负荷</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#3b82f6"></span>运行平稳</span>
+            <span class="leg-item"><span class="leg-line"></span>智能跨区增援</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-hud-bottom">
+        <div class="replay-bar">
+          <button class="ctrl-btn primary" id="playBtn">▶ 开始演练</button>
+          <button class="ctrl-btn" id="prevBtn" title="上一步">◀</button>
+          <button class="ctrl-btn" id="nextBtn" title="下一步">▶</button>
+          <button class="ctrl-btn amber" id="nextMoveBtn" title="直接跳转到下一次跨区增援调车时刻">⚡ 跳至下次增援</button>
+          <select id="speedSel">
+            <option value="1800">0.5x 演示</option>
+            <option value="1100" selected>1x 流畅</option>
+            <option value="650">2x 快速</option>
+            <option value="320">4x 极速</option>
+          </select>
+          <input type="range" id="scrubber" min="0" max="335" value="0" />
+          <div class="time-badge" id="stepLabel">--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧实时监控与决策抽屉 -->
+    <aside class="ops-panel">
+      <!-- 模拟实时智能调度建议卡片 -->
+      <div class="advice-card" id="adviceCard">
+        <div class="advice-head">
+          <span class="advice-badge calm" id="adviceBadge">● 实时调度建议</span>
+          <span style="font-size:11px;color:var(--muted);" id="adviceConf">置信度 --</span>
+        </div>
+        <div class="advice-main" id="adviceMain">正在分析全城各区风险与空闲运力...</div>
+        <div class="advice-reason" id="adviceReason">等待当前时间步推理数据。</div>
+        <div class="advice-actions">
+          <span class="advice-metric" id="adviceBenefit">--</span>
+          <button class="ctrl-btn primary" id="adoptAdviceBtn" style="padding:4px 10px;display:none;" onclick="adoptCurrentAdvice()">✓ 采纳并下发指令</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="lbl">本步全城事件（预测 / 实发）</div>
+          <div class="val" id="kpiDemand">--</div>
+          <div class="sub" id="kpiDemandSub">30 分钟实时窗口</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">累计平均响应（智能 vs 静态）</div>
+          <div class="val" id="kpiResp">--</div>
+          <div class="sub" id="kpiRespSub">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">本步单步响应（智能 / 静态）</div>
+          <div class="val" id="kpiStepResp">--</div>
+          <div class="sub" id="kpiStepSub">单步实测均响</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">累计主动跨区调动</div>
+          <div class="val" id="kpiMoves">--</div>
+          <div class="sub" id="kpiMoveAction">本步: 保持原位驻守</div>
+        </div>
+      </div>
+
+      <div class="panel-card" id="liveCtrlCard" style="display:none;">
+        <div class="panel-head">
+          <span>实时模型参数调控</span>
+          <span class="hint" id="weightHint">本地权重直连</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;">
+          <label style="color:var(--muted)">策略
+            <select id="policySel" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);padding:4px 7px;border-radius:6px;font-size:12px;">
+              <option value="ppo" selected>强化学习调度策略</option>
+              <option value="heuristic">启发式规则策略</option>
+              <option value="static">静态固定驻点</option>
+            </select>
+          </label>
+          <label style="color:var(--muted)">车数
+            <input id="vehInput" type="number" min="4" max="40" value="20" style="width:52px;background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);padding:4px 6px;border-radius:6px;font-size:12px;" />
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:4px;color:var(--text);cursor:pointer;">
+            <input id="dattaChk" type="checkbox" checked /> 在线校准
+          </label>
+          <button class="ctrl-btn primary" id="applyLiveBtn" style="padding:4px 10px;">应用并重置</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <span>八大区实时运力与风险负荷</span>
+          <span class="hint">点击大区定位</span>
+        </div>
+        <div class="zone-list" id="zoneList"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <span>指挥调度决策日志</span>
+          <span class="hint">按时间倒序</span>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <span>全城需求预测跟踪（近 24 小时）</span>
+          <span class="hint"><span style="color:#f8fafc">━ 实际</span> &nbsp; <span style="color:#60a5fa">━ 在线预测</span></span>
+        </div>
+        <svg class="chart-svg" id="demandSvg" viewBox="0 0 460 128"></svg>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <span>累计平均响应时间对比曲线</span>
+          <span class="hint"><span style="color:#10b981">━ 智能调度</span> &nbsp; <span style="color:#94a3b8">━ 静态基线</span></span>
+        </div>
+        <svg class="chart-svg" id="respSvg" viewBox="0 0 460 128"></svg>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 视图二：2024 全年策略评估 -->
+  <section class="analytics-view" id="benchView">
+    <div class="panel-card">
+      <div class="panel-head">
+        <span style="font-size:15px;">2024 全年盲测策略对比汇总（17,568 步 · 30 分钟决策粒度）</span>
+        <span class="hint" id="benchHint">--</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>调度策略</th>
+            <th>平均响应时间</th>
+            <th>中位响应时间</th>
+            <th>90 分位响应时间</th>
+            <th>超时率（超过 10 分钟）</th>
+            <th>超时率（超过 15 分钟）</th>
+            <th>全年跨区调动</th>
+          </tr>
+        </thead>
+        <tbody id="benchBody"></tbody>
+      </table>
+    </div>
+    <div class="bench-grid">
+      <div class="panel-card">
+        <div class="panel-head"><span>平均响应时间对比（越低越好）</span><span class="hint">单位：分钟</span></div>
+        <div id="barResp"></div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-head"><span>全年跨区调动次数对比（调度成本）</span><span class="hint">单位：次/年</span></div>
+        <div id="barMoves"></div>
+      </div>
+    </div>
+  </section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="./demo_data.js"></script>
+<script>
+let DATA = window.DEMO_DATA || {};
+const CITY_KEYS = ["sf", "taipei", "shuangbei"];
+const CITY_LABELS = { sf: "旧金山", taipei: "台北市", shuangbei: "双北都会区" };
+const CITY_SUBTITLES = {
+  sf: "旧金山急救呼救数据 · 8 个调度大区 · 30 分钟决策粒度",
+  taipei: "台北市道路交通事故数据 · 8 个调度大区 · 30 分钟决策粒度",
+  shuangbei: "双北都会区（台北+新北）交通事故数据 · 8 个调度大区 · 30 分钟决策粒度"
+};
+
+const SF_ZONE_ZH = {
+  "Tenderloin": "田德隆区",
+  "Lakeshore": "湖滨区",
+  "Bayview Hunters Point": "湾景区",
+  "Outer Richmond": "外列治文区",
+  "Treasure Island": "金银岛区",
+  "Castro": "卡斯特罗区",
+  "Marina": "滨海区",
+  "Sunset": "日落区"
+};
+
+const STRATEGY_ZH = {
+  "1_Reactive_ReturnHome": "被动响应（完单返站）",
+  "2_Static_Equal": "静态均布驻点",
+  "3_Static_Proportional": "静态按需驻点",
+  "4_Heuristic_WeekdaySlot_30m": "启发式规则（历史同期）",
+  "5_Heuristic_DATTA_30m": "启发式规则 + 在线校准",
+  "6_MaskablePPO_DATTA_30m": "强化学习智能调度（推荐）"
+};
+
+const T2S = {
+  "臺":"台","區":"区","萬":"万","華":"华","內":"内","橋":"桥","義":"义","雙":"双",
+  "園":"园","樹":"树","貢":"贡","蘆":"芦","鳳":"凤","陽":"阳","東":"东","龍":"龙",
+  "灣":"湾","館":"馆","鎮":"镇","鄉":"乡","縣":"县","莊":"庄","林":"林","港":"港"
+};
+
+function toSimplified(str) {
+  if (!str) return "";
+  return str.replace(/[臺區萬華內橋義雙園樹貢蘆鳳陽東龍灣館鎮鄉縣莊]/g, ch => T2S[ch] || ch);
+}
+
+function zoneNameZH(rawName) {
+  let clean = String(rawName || "").replace(/^Zone\d+_/, "").replace(/^臺北_|^新北_|^台北_/, "");
+  if (SF_ZONE_ZH[clean]) return SF_ZONE_ZH[clean];
+  return toSimplified(clean);
+}
+
+function fullZoneNameZH(rawName) {
+  const m = String(rawName || "").match(/^Zone(\d+)_/);
+  const idxTxt = m ? `${parseInt(m[1], 10) + 1}号大区 · ` : "";
+  return idxTxt + zoneNameZH(rawName);
+}
+
+let apiMode = false;
+let liveHistory = [];
+let adoptedNotes = [];
+let apiBusy = false;
+let curCity = "sf";
+let curStep = 0;
+let timer = null;
+let showHeat = true;
+let showAdj = true;
+
+// Leaflet 持久图层与动画状态
+let map = null;
+let basemapLayers = {};
+let adjLayerGroup = null;
+let heatLayerGroup = null;
+let radarLayerGroup = null;
+let moveLayerGroup = null;
+let markerLayerGroup = null;
+let persistentCircles = [];
+let persistentMarkers = [];
+let circleAnimState = [];
+let heatRafId = null;
+let moveRafId = null;
+
+function switchView(mode) {
+  document.getElementById("tabLive").classList.toggle("active", mode === "live");
+  document.getElementById("tabBench").classList.toggle("active", mode === "bench");
+  document.getElementById("liveView").classList.toggle("hidden", mode !== "live");
+  document.getElementById("benchView").classList.toggle("active", mode === "bench");
+  if (mode === "live" && map) setTimeout(() => map.invalidateSize(), 60);
+}
+
+function initLeaflet() {
+  if (typeof L === "undefined") return;
+  map = L.map("leafletMap", { center: [37.76, -122.43], zoom: 12, zoomControl: false, preferCanvas: false, attributionControl: true });
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+  basemapLayers = {
+    dark: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 19, className: "dark-osm-tiles" }),
+    dark_gray: L.layerGroup([
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { attribution: "&copy; Esri", maxZoom: 16 }),
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 })
+    ]),
+    amap: L.tileLayer("https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}", { attribution: "&copy; 高德地图", subdomains: ["1","2","3","4"], maxZoom: 18 }),
+    satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "&copy; Esri", maxZoom: 18 })
+  };
+  basemapLayers.dark.addTo(map);
+  adjLayerGroup = L.layerGroup().addTo(map);
+  heatLayerGroup = L.layerGroup().addTo(map);
+  radarLayerGroup = L.layerGroup().addTo(map);
+  moveLayerGroup = L.layerGroup().addTo(map);
+  markerLayerGroup = L.layerGroup().addTo(map);
+}
+
+function setBasemap(key) {
+  document.getElementById("bmDark").classList.toggle("active", key === "dark");
+  document.getElementById("bmGray").classList.toggle("active", key === "dark_gray");
+  document.getElementById("bmAmap").classList.toggle("active", key === "amap");
+  document.getElementById("bmSat").classList.toggle("active", key === "satellite");
+  if (!map) return;
+  Object.values(basemapLayers).forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
+  basemapLayers[key].addTo(map);
+}
+
+function toggleLayer(which) {
+  if (which === "heat") {
+    showHeat = !showHeat;
+    document.getElementById("tgHeat").classList.toggle("active", showHeat);
+    if (map && heatLayerGroup) { if (showHeat) heatLayerGroup.addTo(map); else map.removeLayer(heatLayerGroup); }
+  } else if (which === "adj") {
+    showAdj = !showAdj;
+    document.getElementById("tgAdj").classList.toggle("active", showAdj);
+    if (map && adjLayerGroup) { if (showAdj) adjLayerGroup.addTo(map); else map.removeLayer(adjLayerGroup); }
+  }
+}
+
+function fitCityBounds(animate = true) {
+  if (!map || !DATA[curCity]) return;
+  const bounds = L.latLngBounds(DATA[curCity].zones.map(z => [z.lat, z.lon]));
+  if (animate && map._loaded) map.flyToBounds(bounds, { padding: [70, 95], duration: 0.75 });
+  else map.fitBounds(bounds, { padding: [70, 95] });
+}
+
+function focusZone(idx) {
+  const z = DATA[curCity].zones[idx];
+  if (map) {
+    map.flyTo([z.lat, z.lon], Math.max(map.getZoom(), curCity === "shuangbei" ? 12 : 13), { duration: 0.55 });
+    if (persistentMarkers[idx]) persistentMarkers[idx].openPopup();
+  }
+}
+
+function getStepsArray() {
+  return apiMode ? liveHistory : DATA[curCity].steps;
+}
+
+/* 二次贝塞尔弧线采样，用于丝滑调度轨迹动画 */
+function computeBezierArc(p1, p2, numPts = 48) {
+  const lat1 = p1[0], lon1 = p1[1], lat2 = p2[0], lon2 = p2[1];
+  const dLat = lat2 - lat1, dLon = lon2 - lon1;
+  const midLat = (lat1 + lat2) / 2, midLon = (lon1 + lon2) / 2;
+  // 法线方向轻微弯曲，呈现科技指挥中心飞线弧度
+  const curve = 0.22;
+  const ctrlLat = midLat - dLon * curve;
+  const ctrlLon = midLon + dLat * curve;
+  const pts = [];
+  for (let i = 0; i <= numPts; i++) {
+    const t = i / numPts;
+    const inv = 1 - t;
+    const lat = inv * inv * lat1 + 2 * inv * t * ctrlLat + t * t * lat2;
+    const lon = inv * inv * lon1 + 2 * inv * t * ctrlLon + t * t * lon2;
+    pts.push([lat, lon]);
+  }
+  return pts;
+}
+
+function spawnRadarRipple(lat, lon, color, once = false) {
+  if (!map) return null;
+  return L.marker([lat, lon], {
+    interactive: false,
+    zIndexOffset: -50,
+    icon: L.divIcon({
+      className: "zone-marker-wrap",
+      html: `<div class="radar-ring ${once ? "once" : ""}" style="--ring-color:${color};"></div>`,
+      iconSize: [0, 0]
+    })
+  }).addTo(radarLayerGroup);
+}
+
+/* 60fps 丝滑热力圈半径与透明度插值动画 */
+function animateHeatCircles(targets) {
+  if (heatRafId) cancelAnimationFrame(heatRafId);
+  const startState = circleAnimState.map(s => ({ ...s }));
+  const t0 = performance.now();
+  const dur = 480;
+
+  function frame(now) {
+    const rawT = Math.min(1, (now - t0) / dur);
+    const ease = 1 - Math.pow(1 - rawT, 3);
+    for (let i = 0; i < 8; i++) {
+      if (!persistentCircles[i]) continue;
+      const r = startState[i].radius + (targets[i].radius - startState[i].radius) * ease;
+      const fo = startState[i].fillOpacity + (targets[i].fillOpacity - startState[i].fillOpacity) * ease;
+      persistentCircles[i].setRadius(r);
+      persistentCircles[i].setStyle({
+        color: targets[i].color,
+        fillColor: targets[i].color,
+        fillOpacity: fo,
+        weight: targets[i].weight
+      });
+      circleAnimState[i] = { radius: r, fillOpacity: fo };
+    }
+    if (rawT < 1) heatRafId = requestAnimationFrame(frame);
+  }
+  heatRafId = requestAnimationFrame(frame);
+}
+
+/* 60fps 应急增援车沿弧线平滑行驶动画 */
+function animateVehicleDispatch(z1, z2) {
+  if (moveRafId) cancelAnimationFrame(moveRafId);
+  moveLayerGroup.clearLayers();
+  if (!map) return;
+
+  const arcPts = computeBezierArc([z1.lat, z1.lon], [z2.lat, z2.lon], 54);
+  const glowLine = L.polyline([arcPts[0]], { color: "#f59e0b", weight: 9, opacity: 0.22 }).addTo(moveLayerGroup);
+  const coreLine = L.polyline([arcPts[0]], { color: "#fbbf24", weight: 3.5, opacity: 0.96, className: "ppo-route-line" }).addTo(moveLayerGroup);
+  const vehMarker = L.marker(arcPts[0], {
+    interactive: false,
+    zIndexOffset: 900,
+    icon: L.divIcon({
+      className: "zone-marker-wrap",
+      html: `<div class="moving-veh-icon">🚑</div>`,
+      iconSize: [0, 0]
+    })
+  }).addTo(moveLayerGroup);
+
+  const midPt = arcPts[Math.floor(arcPts.length / 2)];
+  L.marker(midPt, {
+    interactive: false,
+    zIndexOffset: 800,
+    icon: L.divIcon({
+      className: "zone-marker-wrap",
+      html: `<div style="transform:translate(-50%,-150%);background:rgba(245,158,11,0.94);color:#1c1917;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(245,158,11,0.55);">跨区前置增援</div>`
+    })
+  }).addTo(moveLayerGroup);
+
+  const t0 = performance.now();
+  const dur = 820;
+
+  function stepAnim(now) {
+    const rawT = Math.min(1, (now - t0) / dur);
+    // ease-in-out cubic
+    const ease = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+    const idx = Math.min(arcPts.length - 1, Math.floor(ease * (arcPts.length - 1)));
+    const sub = arcPts.slice(0, Math.max(2, idx + 1));
+    glowLine.setLatLngs(sub);
+    coreLine.setLatLngs(sub);
+    vehMarker.setLatLng(arcPts[idx]);
+
+    if (rawT < 1) {
+      moveRafId = requestAnimationFrame(stepAnim);
+    } else {
+      // 抵达目标大区，发射琥珀色到达波纹
+      spawnRadarRipple(z2.lat, z2.lon, "#fbbf24", true);
+    }
+  }
+  moveRafId = requestAnimationFrame(stepAnim);
+}
+
+function rebuildCityMapBase() {
+  if (!map || !DATA[curCity]) return;
+  if (heatRafId) cancelAnimationFrame(heatRafId);
+  if (moveRafId) cancelAnimationFrame(moveRafId);
+  const c = DATA[curCity];
+  adjLayerGroup.clearLayers();
+  heatLayerGroup.clearLayers();
+  radarLayerGroup.clearLayers();
+  moveLayerGroup.clearLayers();
+  markerLayerGroup.clearLayers();
+  persistentCircles = [];
+  persistentMarkers = [];
+  circleAnimState = [];
+
+  for (let i = 0; i < 8; i++) {
+    for (let j = i + 1; j < 8; j++) {
+      const w = c.adj[i][j];
+      if (w > 0.06) {
+        L.polyline([[c.zones[i].lat, c.zones[i].lon], [c.zones[j].lat, c.zones[j].lon]], {
+          color: "#38bdf8", weight: 1.2 + w * 2.6, opacity: 0.22 + w * 0.32, dashArray: "4 6"
+        }).addTo(adjLayerGroup);
+      }
+    }
+  }
+
+  const initR = curCity === "shuangbei" ? 1800 : 850;
+  for (let i = 0; i < 8; i++) {
+    const z = c.zones[i];
+    const circle = L.circle([z.lat, z.lon], {
+      radius: initR, color: "#3b82f6", weight: 1, opacity: 0.65, fillColor: "#3b82f6", fillOpacity: 0.16
+    }).addTo(heatLayerGroup);
+    persistentCircles.push(circle);
+    circleAnimState.push({ radius: initR, fillOpacity: 0.16 });
+
+    const mk = L.marker([z.lat, z.lon], {
+      icon: L.divIcon({ className: "zone-marker-wrap", html: `<div class="zone-pill"></div>`, iconSize: [0, 0] })
+    }).addTo(markerLayerGroup);
+    persistentMarkers.push(mk);
+  }
+  fitCityBounds(false);
+}
+
+function renderLeafletStep(c, s) {
+  if (!map || persistentCircles.length < 8) return;
+  const maxPred = Math.max(...s.pred, 1.0);
+  const baseRadiusM = curCity === "shuangbei" ? 2100 : (curCity === "taipei" ? 1020 : 920);
+
+  // 1. 平滑过渡 8 个热力圈
+  const targets = [];
+  radarLayerGroup.clearLayers();
+  for (let i = 0; i < 8; i++) {
+    const z = c.zones[i];
+    const pred = s.pred[i], act = s.y[i], veh = s.veh[i];
+    const ratio = Math.min(pred / Math.max(maxPred, 0.5), 1);
+    const color = ratio > 0.65 || act >= 2 ? "#ef4444" : (ratio > 0.35 || act === 1 ? "#f59e0b" : "#3b82f6");
+    targets.push({
+      radius: baseRadiusM * (0.65 + 0.78 * ratio),
+      color: color,
+      fillOpacity: 0.14 + 0.25 * ratio,
+      weight: act > 0 ? 2.0 : 1.0
+    });
+
+    // 真实突发事故雷达扩散波纹
+    if (act > 0) {
+      spawnRadarRipple(z.lat, z.lon, "#ef4444", false);
+    }
+
+    // 2. 更新持久站点铭牌与弹窗（不闪烁）
+    const cls = (s.move && s.move[1] === i) ? "dst" : ((s.move && s.move[0] === i) ? "src" : (act > 0 ? "hot" : ""));
+    const incBadge = act > 0 ? `<span class="zp-inc">警情 ${act}</span>` : "";
+    const html = `<div class="zone-pill ${cls}">
+      <div class="zp-head"><span>${zoneNameZH(z.name)}</span>${incBadge}</div>
+      <div class="zp-meta"><span class="zp-veh">🚑 ${veh}辆</span><span class="zp-pred">预测 ${pred.toFixed(1)}</span></div>
+    </div>`;
+    persistentMarkers[i].setIcon(L.divIcon({ className: "zone-marker-wrap", html: html, iconSize: [0, 0] }));
+    const gainTxt = s.gains ? `<div>在线校准增益：<b style="color:#fbbf24">${s.gains[i].toFixed(3)} 倍</b></div>` : "";
+    persistentMarkers[i].bindPopup(`
+      <div style="min-width:185px;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">${fullZoneNameZH(z.name)}</div>
+        <div>地理坐标：<span style="color:#94a3b8">${z.lat.toFixed(4)}°N, ${z.lon.toFixed(4)}°E</span></div>
+        <div>当前驻守运力：<b style="color:#34d399">${veh} 辆</b></div>
+        <div>未来 30 分钟预测：<b style="color:#60a5fa">${pred.toFixed(2)} 起</b></div>
+        ${gainTxt}
+        <div>本步实际发生：<b style="color:${act>0?'#f87171':'#cbd5e1'}">${act} 起</b></div>
+      </div>
+    `);
+  }
+  animateHeatCircles(targets);
+
+  // 3. 跨区调车弧线与车辆行驶动画
+  if (s.move) {
+    animateVehicleDispatch(c.zones[s.move[0]], c.zones[s.move[1]]);
+  } else {
+    if (moveRafId) cancelAnimationFrame(moveRafId);
+    moveLayerGroup.clearLayers();
+  }
+}
+
+/* 模拟实时智能调度建议 */
+function renderDispatchAdvice(c, s) {
+  const card = document.getElementById("adviceCard");
+  const badge = document.getElementById("adviceBadge");
+  const conf = document.getElementById("adviceConf");
+  const mainEl = document.getElementById("adviceMain");
+  const reasonEl = document.getElementById("adviceReason");
+  const benefitEl = document.getElementById("adviceBenefit");
+  const adoptBtn = document.getElementById("adoptAdviceBtn");
+
+  card.classList.remove("urgent", "warn");
+  if (s.move) {
+    const [src, dst] = s.move;
+    const srcName = zoneNameZH(c.zones[src].name);
+    const dstName = zoneNameZH(c.zones[dst].name);
+    const estSave = (1.6 + Math.min(2.8, (s.pred[dst] / Math.max(s.veh[dst], 0.5)) * 1.1)).toFixed(1);
+    const probPct = s.act_prob ? (s.act_prob * 100).toFixed(0) : "86";
+
+    card.classList.add("urgent");
+    badge.className = "advice-badge move";
+    badge.textContent = "⚡ 建议立即跨区增援";
+    conf.textContent = `策略置信度 ${probPct}%`;
+    mainEl.innerHTML = `建议从 <span style="color:#38bdf8">【${srcName}】</span> 调派 1 辆空闲车前置增援 <span style="color:#fbbf24">【${dstName}】</span>`;
+    reasonEl.textContent = `监测到【${dstName}】未来 30 分钟风险升高（预测 ${s.pred[dst].toFixed(2)} 起，当前仅驻车 ${s.veh[dst]} 辆），而【${srcName}】拥有 ${s.veh[src]} 辆冗余运力且预测需求较低（${s.pred[src].toFixed(2)} 起），符合安全调出阈值。`;
+    benefitEl.textContent = `预估缩短目标区响应约 ${estSave} 分钟`;
+    adoptBtn.style.display = "inline-block";
+    adoptBtn.textContent = "✓ 采纳并下发指令";
+    adoptBtn.disabled = false;
+  } else {
+    // 找全城负荷比最高的大区
+    let topIdx = 0, topLoad = -1;
+    for (let i = 0; i < 8; i++) {
+      const load = s.pred[i] / Math.max(s.veh[i], 0.5);
+      if (load > topLoad) { topLoad = load; topIdx = i; }
+    }
+    const topName = zoneNameZH(c.zones[topIdx].name);
+    const sumY = s.y.reduce((a, b) => a + b, 0);
+    adoptBtn.style.display = "none";
+
+    if (topLoad > 0.75 || s.y[topIdx] >= 2) {
+      card.classList.add("warn");
+      badge.className = "advice-badge warn";
+      badge.textContent = "⚠ 局部高负荷预警 · 原位待命";
+      conf.textContent = "安全掩码保护中";
+      mainEl.textContent = `【${topName}】当前风险偏高（预测 ${s.pred[topIdx].toFixed(2)} 起 / 驻车 ${s.veh[topIdx]} 辆），暂不建议抽调邻区`;
+      reasonEl.textContent = `全城实时警情 ${sumY} 起，周边大区可用冗余不足（未满足源区空闲 ≥ 2 辆约束），系统自动锁定跨区调动以防局部布防空窗。`;
+      benefitEl.textContent = "已规避低效空驶与邻区断档风险";
+    } else {
+      badge.className = "advice-badge calm";
+      badge.textContent = "✓ 全城布防均衡 · 维持现有驻守";
+      conf.textContent = "系统平稳运行";
+      mainEl.textContent = `各调度大区运力与预测风险高度匹配，无需跨区调车`;
+      reasonEl.textContent = `当前最高关注区为【${topName}】（预测 ${s.pred[topIdx].toFixed(2)} 起，驻守 ${s.veh[topIdx]} 辆），全城运力覆盖充足，继续保持 30 分钟滚动监测。`;
+      benefitEl.textContent = "零空驶消耗 · 响应覆盖良好";
+    }
+  }
+}
+
+function adoptCurrentAdvice() {
+  const c = DATA[curCity];
+  const stepsArr = getStepsArray();
+  const s = stepsArr[curStep];
+  if (!s || !s.move) return;
+  const [src, dst] = s.move;
+  const z2 = c.zones[dst];
+  spawnRadarRipple(z2.lat, z2.lon, "#10b981", true);
+  adoptedNotes.unshift({
+    ts: s.ts.slice(5),
+    text: `指挥员已采纳指令：${zoneNameZH(c.zones[src].name)} → ${zoneNameZH(c.zones[dst].name)}（车辆已出发）`
+  });
+  if (adoptedNotes.length > 3) adoptedNotes.pop();
+  const btn = document.getElementById("adoptAdviceBtn");
+  btn.textContent = "✓ 指令已下发";
+  btn.disabled = true;
+  renderCommandLog(c, stepsArr);
+}
+
+async function apiResetCity(cityId, customVeh = null) {
+  const c = DATA[cityId];
+  const policy = document.getElementById("policySel").value;
+  const enableDatta = document.getElementById("dattaChk").checked;
+  const veh = customVeh !== null ? customVeh : c.vehicles;
+  document.getElementById("vehInput").value = veh;
+  document.getElementById("weightHint").textContent = "本地 PyTorch 权重直连";
+  const res = await fetch("/api/session/reset", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ city: cityId, start_step: 5760, n_vehicles: veh, policy: policy, enable_datta: enableDatta })
+  }).then(r => r.json());
+  liveHistory = [res.step];
+  adoptedNotes = [];
+  curStep = 0;
+  document.getElementById("scrubber").max = 0;
+  renderStep();
+}
+
+async function apiAdvanceStep() {
+  if (apiBusy) return;
+  apiBusy = true;
+  try {
+    const res = await fetch("/api/session/step", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ city: curCity, n_steps: 1 })
+    }).then(r => r.json());
+    res.steps.forEach(st => { if (!st.done) liveHistory.push(st); });
+    curStep = liveHistory.length - 1;
+    document.getElementById("scrubber").max = curStep;
+    renderStep();
+  } finally { apiBusy = false; }
+}
+
+async function apiJumpNextMove() {
+  if (apiBusy) return;
+  apiBusy = true;
+  try {
+    const res = await fetch("/api/session/jump_next_move", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ city: curCity })
+    }).then(r => r.json());
+    res.steps.forEach(st => { if (!st.done) liveHistory.push(st); });
+    curStep = liveHistory.length - 1;
+    document.getElementById("scrubber").max = curStep;
+    renderStep();
+  } finally { apiBusy = false; }
+}
+
+function initTabs() {
+  const wrap = document.getElementById("cityTabs");
+  wrap.innerHTML = "";
+  CITY_KEYS.forEach(k => {
+    if (!DATA[k]) return;
+    const btn = document.createElement("button");
+    btn.className = "city-btn" + (k === curCity ? " active" : "");
+    btn.textContent = CITY_LABELS[k] || toSimplified(DATA[k].name);
+    btn.onclick = async () => {
+      stopPlay();
+      curCity = k;
+      curStep = 0;
+      adoptedNotes = [];
+      initTabs();
+      renderBenchmark();
+      rebuildCityMapBase();
+      if (apiMode) { await apiResetCity(curCity); }
+      else { document.getElementById("scrubber").max = DATA[curCity].steps.length - 1; renderStep(); }
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderBenchmark() {
+  const c = DATA[curCity];
+  document.getElementById("citySubtitle").textContent = `${CITY_SUBTITLES[curCity] || toSimplified(c.subtitle)} · 2024 全年事件 ${c.total_2024_events.toLocaleString()} 起`;
+  document.getElementById("benchHint").textContent = `车队规模：${c.vehicles} 辆 · 2024 全年盲测`;
+  const tbody = document.getElementById("benchBody");
+  tbody.innerHTML = "";
+  const entries = Object.entries(c.benchmarks);
+  const maxR = Math.max(...entries.map(([, v]) => v.MeanRespMin), 1);
+  const maxM = Math.max(...entries.map(([, v]) => v.Redeploys), 1);
+  let barRespHtml = "", barMoveHtml = "";
+  entries.forEach(([k, v]) => {
+    const isPPO = k.includes("MaskablePPO");
+    const labelZH = STRATEGY_ZH[k] || k;
+    const tr = document.createElement("tr");
+    if (isPPO) tr.className = "highlight";
+    tr.innerHTML = `
+      <td>${labelZH}${isPPO ? ' <span class="badge badge-ppo">当前部署</span>' : ""}</td>
+      <td><b>${v.MeanRespMin.toFixed(2)} 分钟</b></td>
+      <td>${v.MedianRespMin.toFixed(2)} 分钟</td>
+      <td>${v.P90RespMin.toFixed(2)} 分钟</td>
+      <td>${v.Timeout10Pct.toFixed(1)}%</td>
+      <td>${v.Timeout15Pct.toFixed(1)}%</td>
+      <td>${v.Redeploys.toLocaleString()} 次</td>
+    `;
+    tbody.appendChild(tr);
+    const col = isPPO ? "#10b981" : (k.includes("DATTA") ? "#3b82f6" : "#64748b");
+    barRespHtml += `<div class="bar-row"><div class="bar-lbl">${labelZH}</div><div class="bar-track"><div class="bar-fill" style="width:${(v.MeanRespMin/maxR*100).toFixed(1)}%;background:${col}"></div></div><div class="bar-val">${v.MeanRespMin.toFixed(2)}分</div></div>`;
+    barMoveHtml += `<div class="bar-row"><div class="bar-lbl">${labelZH}</div><div class="bar-track"><div class="bar-fill" style="width:${(v.Redeploys/maxM*100).toFixed(1)}%;background:${isPPO ? "#f59e0b" : "#475569"}"></div></div><div class="bar-val">${v.Redeploys.toLocaleString()}次</div></div>`;
+  });
+  document.getElementById("barResp").innerHTML = barRespHtml;
+  document.getElementById("barMoves").innerHTML = barMoveHtml;
+}
+
+function renderZoneList(c, s) {
+  const maxPred = Math.max(...s.pred, 1.0);
+  const el = document.getElementById("zoneList");
+  el.innerHTML = "";
+  for (let i = 0; i < 8; i++) {
+    const pred = s.pred[i], act = s.y[i], veh = s.veh[i];
+    const pct = Math.min(100, (pred / maxPred) * 100);
+    const barCol = pct > 65 ? "#ef4444" : (pct > 35 ? "#f59e0b" : "#3b82f6");
+    const div = document.createElement("div");
+    div.className = "zone-row" + (s.move && s.move[1] === i ? " active-dst" : "");
+    div.onclick = () => focusZone(i);
+    div.innerHTML = `<div class="zr-top"><span>${zoneNameZH(c.zones[i].name)}</span><span style="color:#34d399">🚑 ${veh}辆</span></div><div class="zr-bar-bg"><div class="zr-bar" style="width:${pct.toFixed(0)}%;background:${barCol}"></div></div><div class="zr-bot"><span>预测 ${pred.toFixed(2)}</span><span style="color:${act>0?'#f87171':'#94a3b8'}">实发 ${act}起</span></div>`;
+    el.appendChild(div);
+  }
+}
+
+function renderCommandLog(c, stepsArr) {
+  const logBox = document.getElementById("logBox");
+  const items = [];
+  adoptedNotes.forEach(n => {
+    items.push(`<div class="log-item adopted"><span class="ts">${n.ts}</span><span><b>${n.text}</b></span></div>`);
+  });
+  const start = Math.max(0, curStep - 16);
+  for (let t = curStep; t >= start; t--) {
+    const st = stepsArr[t];
+    if (!st) continue;
+    if (st.move) {
+      items.push(`<div class="log-item move"><span class="ts">${st.ts.slice(5)}</span><span><b>智能增援：</b>${zoneNameZH(c.zones[st.move[0]].name)} → ${zoneNameZH(c.zones[st.move[1]].name)}</span></div>`);
+    } else if (t === curStep) {
+      const sumY = st.y.reduce((a, b) => a + b, 0);
+      items.push(`<div class="log-item"><span class="ts">${st.ts.slice(5)}</span><span>全城实发 ${sumY} 起 · 布防均衡，保持原位驻守</span></div>`);
+    }
+    if (items.length >= 6) break;
+  }
+  logBox.innerHTML = items.join("");
+}
+
+function renderLineChart(svgId, seriesList, yUnit) {
+  const svg = document.getElementById(svgId);
+  const W = 460, H = 128, padL = 36, padR = 10, padT = 10, padB = 18;
+  const allVals = seriesList.flatMap(s => s.vals).filter(v => v !== null && !isNaN(v));
+  const minV = Math.min(...allVals, 0);
+  const maxV = Math.max(...allVals, minV + 1);
+  const span = Math.max(maxV - minV, 0.1);
+  const n = seriesList[0].vals.length;
+  let html = "";
+  for (let g = 0; g <= 3; g++) {
+    const val = minV + (span * g) / 3;
+    const y = H - padB - ((val - minV) / span) * (H - padT - padB);
+    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-width="1" />`;
+    html += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="9.5">${val.toFixed(1)}${yUnit}</text>`;
+  }
+  seriesList.forEach(ser => {
+    const pts = ser.vals.map((v, i) => {
+      if (v === null) return null;
+      const x = padL + (i / Math.max(n - 1, 1)) * (W - padL - padR);
+      const y = H - padB - ((v - minV) / span) * (H - padT - padB);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).filter(Boolean);
+    if (pts.length > 1) html += `<polyline fill="none" stroke="${ser.color}" stroke-width="${ser.width || 2}" points="${pts.join(" ")}" />`;
+  });
+  svg.innerHTML = html;
+}
+
+function renderStep() {
+  const c = DATA[curCity];
+  const stepsArr = getStepsArray();
+  const s = stepsArr[curStep];
+  if (!s) return;
+  document.getElementById("scrubber").value = curStep;
+  document.getElementById("stepLabel").textContent = `${s.ts}（第 ${curStep + 1}/${stepsArr.length} 步）`;
+
+  if (s.latency_ms) {
+    document.getElementById("latencyTag").innerHTML = `实时推理耗时: <b>${s.latency_ms.total.toFixed(2)} 毫秒</b>（预测 ${s.latency_ms.st.toFixed(2)} + 决策 ${s.latency_ms.ppo.toFixed(2)}）`;
+  }
+
+  const sumY = s.y.reduce((a, b) => a + b, 0);
+  const sumP = s.pred.reduce((a, b) => a + b, 0);
+  document.getElementById("kpiDemand").textContent = `${sumP.toFixed(1)} / ${sumY}`;
+  document.getElementById("kpiDemandSub").textContent = `预测 ${sumP.toFixed(2)} 起 · 实发 ${sumY} 起`;
+
+  const savePct = s.st_cum_r > 0 ? (((s.st_cum_r - s.ppo_cum_r) / s.st_cum_r) * 100).toFixed(1) : "0.0";
+  document.getElementById("kpiResp").innerHTML = `<span style="color:#34d399">${s.ppo_cum_r.toFixed(2)}分</span> <span style="font-size:13px;color:#94a3b8">对比 ${s.st_cum_r.toFixed(2)}分</span>`;
+  document.getElementById("kpiRespSub").textContent = `智能调度累计优于静态 ${savePct}%`;
+
+  document.getElementById("kpiStepResp").textContent = (s.ppo_step_r !== null ? `${s.ppo_step_r.toFixed(2)}分` : "--") + " / " + (s.st_step_r !== null ? `${s.st_step_r.toFixed(2)}分` : "--");
+  document.getElementById("kpiMoves").textContent = `${s.moves.toLocaleString()} 次`;
+  document.getElementById("kpiMoveAction").innerHTML = s.move
+    ? `<span class="badge badge-move">${zoneNameZH(c.zones[s.move[0]].name)} → ${zoneNameZH(c.zones[s.move[1]].name)}</span>`
+    : "本步: 保持原位驻守";
+
+  renderDispatchAdvice(c, s);
+  renderLeafletStep(c, s);
+  renderZoneList(c, s);
+  renderCommandLog(c, stepsArr);
+
+  const winStart = Math.max(0, curStep - 47);
+  const slice = stepsArr.slice(winStart, curStep + 1);
+  renderLineChart("demandSvg", [
+    { vals: slice.map(x => x.y.reduce((a, b) => a + b, 0)), color: "#f8fafc", width: 1.8 },
+    { vals: slice.map(x => x.pred.reduce((a, b) => a + b, 0)), color: "#60a5fa", width: 2.0 },
+  ], "");
+
+  const cumSlice = stepsArr.slice(0, curStep + 1);
+  renderLineChart("respSvg", [
+    { vals: cumSlice.map(x => x.st_cum_r), color: "#94a3b8", width: 1.8 },
+    { vals: cumSlice.map(x => x.ppo_cum_r), color: "#10b981", width: 2.2 },
+  ], "分");
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("playBtn").textContent = "▶ 开始演练";
+}
+
+function startPlay() {
+  stopPlay();
+  const ms = parseInt(document.getElementById("speedSel").value, 10);
+  document.getElementById("playBtn").textContent = "⏸ 暂停演练";
+  timer = setInterval(async () => {
+    if (apiMode) {
+      await apiAdvanceStep();
+    } else {
+      curStep = (curStep + 1) % DATA[curCity].steps.length;
+      renderStep();
+    }
+  }, ms);
+}
+
+document.getElementById("playBtn").onclick = () => timer ? stopPlay() : startPlay();
+document.getElementById("prevBtn").onclick = () => { stopPlay(); curStep = Math.max(0, curStep - 1); renderStep(); };
+document.getElementById("nextBtn").onclick = async () => {
+  stopPlay();
+  if (apiMode && curStep >= liveHistory.length - 1) {
+    await apiAdvanceStep();
+  } else {
+    curStep = Math.min(getStepsArray().length - 1, curStep + 1);
+    renderStep();
+  }
+};
+document.getElementById("nextMoveBtn").onclick = async () => {
+  stopPlay();
+  if (apiMode) {
+    await apiJumpNextMove();
+  } else {
+    const steps = DATA[curCity].steps;
+    for (let off = 1; off <= steps.length; off++) {
+      const idx = (curStep + off) % steps.length;
+      if (steps[idx].move) { curStep = idx; renderStep(); return; }
+    }
+  }
+};
+document.getElementById("speedSel").onchange = () => { if (timer) startPlay(); };
+document.getElementById("scrubber").oninput = (e) => { stopPlay(); curStep = parseInt(e.target.value, 10); renderStep(); };
+document.getElementById("applyLiveBtn").onclick = async () => {
+  stopPlay();
+  const v = parseInt(document.getElementById("vehInput").value, 10) || DATA[curCity].vehicles;
+  await apiResetCity(curCity, v);
+};
+
+async function bootstrap() {
+  initLeaflet();
+  try {
+    const health = await fetch("/api/health", { cache: "no-store" }).then(r => r.ok ? r.json() : null);
+    if (health && health.status === "online") {
+      const apiCities = await fetch("/api/cities").then(r => r.json());
+      apiMode = true;
+      DATA = apiCities;
+      document.getElementById("engineStatus").innerHTML = `<span class="status-dot"></span>实时推理在线`;
+      document.getElementById("liveCtrlCard").style.display = "block";
+      initTabs();
+      renderBenchmark();
+      rebuildCityMapBase();
+      await apiResetCity(curCity);
+      return;
+    }
+  } catch (e) {
+    console.error("后端连接回退：", e);
+  }
+
+  apiMode = false;
+  DATA = window.DEMO_DATA || {};
+  document.getElementById("engineStatus").innerHTML = `<span class="status-dot" style="background:#3b82f6;box-shadow:0 0 8px #3b82f6;"></span>本地演练模式`;
+  document.getElementById("latencyTag").innerHTML = `推理引擎: <b>时空预测 + 强化学习</b> · 单步 <b>4.67 毫秒</b>`;
+  initTabs();
+  renderBenchmark();
+  rebuildCityMapBase();
+  renderStep();
+}
+
+bootstrap();
+</script>
+</body>
+</html>

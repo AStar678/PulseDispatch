@@ -1,0 +1,104 @@
+{
+  "zones": [
+    "Zone0_Tenderloin",
+    "Zone1_Lakeshore",
+    "Zone2_Bayview Hunters Point",
+    "Zone3_Outer Richmond",
+    "Zone4_Treasure Island",
+    "Zone5_Castro",
+    "Zone6_Marina",
+    "Zone7_Sunset"
+  ],
+  "metrics": {
+    "hist_mean": {
+      "R2": 0.7909734596446446,
+      "RMSE": 3.796639517557828,
+      "MAE": 2.1099374294281006,
+      "NLL": -6.9022626876831055,
+      "Top3Cov": 0.8108471914523682,
+      "BiasRatio": 0.8775700033652093
+    },
+    "weekday_slot": {
+      "R2": 0.883435397864699,
+      "RMSE": 2.835188837775997,
+      "MAE": 1.6450839042663574,
+      "NLL": -7.144827842712402,
+      "Top3Cov": 0.8107462351720464,
+      "BiasRatio": 0.8775876181328698
+    },
+    "weekday_slot_cal": {
+      "R2": 0.9067298035143448,
+      "RMSE": 2.5361217194477264,
+      "MAE": 1.554169774055481,
+      "NLL": -7.185030937194824,
+      "Top3Cov": 0.8107462351720464,
+      "BiasRatio": 0.9778651602680949
+    },
+    "STCountNet_frozen": {
+      "R2": 0.9084823758163854,
+      "RMSE": 2.5121764714731167,
+      "MAE": 1.538246472676595,
+      "NLL": -7.1935098965962725,
+      "Top3Cov": 0.8113295381250175,
+      "BiasRatio": 0.9722322029501669
+    },
+    "STCountNet_static_SN": {
+      "R2": 0.9106805953626651,
+      "RMSE": 2.481823863844332,
+      "MAE": 1.532441218694051,
+      "NLL": -7.197648048400879,
+      "Top3Cov": 0.8113108425175506,
+      "BiasRatio": 0.9899664180150873
+    },
+    "STCountNet_DA_TTA": {
+      "R2": 0.9105901004927759,
+      "RMSE": 2.483081438167151,
+      "MAE": 1.531360348065694,
+      "NLL": -7.197360356648763,
+      "Top3Cov": 0.8110378866485318,
+      "BiasRatio": 0.9948487759051011
+    },
+    "DA_TTA_perm": {
+      "R2": 0.910305454920675,
+      "RMSE": 2.4870298883250768,
+      "MAE": 1.5351338386535645,
+      "NLL": -7.197105725606282,
+      "Top3Cov": 0.811583798386569,
+      "BiasRatio": 0.9944802095310207
+    }
+  },
+  "dispatch_28veh": {
+    "Static_NoRedeploy": {
+      "MeanRespMin": 6.231040446744413,
+      "MedianRespMin": 5.254336357116699,
+      "P90RespMin": 7.830023335327865,
+      "Timeout10Pct": 3.2793965057909644,
+      "Timeout15Pct": 0.6130289688437701,
+      "Redeploys": 0.0
+    },
+    "WeekdaySlot_Redeploy": {
+      "MeanRespMin": 6.22280430779655,
+      "MedianRespMin": 5.254336357116699,
+      "P90RespMin": 7.665332843991941,
+      "Timeout10Pct": 2.996718920889537,
+      "Timeout15Pct": 0.5978855267954793,
+      "Redeploys": 7920.0
+    },
+    "STCountNet_Frozen_Redeploy": {
+      "MeanRespMin": 6.234959208672649,
+      "MedianRespMin": 5.254336357116699,
+      "P90RespMin": 8.087426651381742,
+      "Timeout10Pct": 3.0728100432803314,
+      "Timeout15Pct": 0.5958290099741066,
+      "Redeploys": 7812.333333333333
+    },
+    "STCountNet_DA_TTA_Redeploy": {
+      "MeanRespMin": 6.240690440525438,
+      "MedianRespMin": 5.254336357116699,
+      "P90RespMin": 8.1482092679103,
+      "Timeout10Pct": 3.118988193723885,
+      "Timeout15Pct": 0.6014376922142142,
+      "Redeploys": 7835.333333333333
+    }
+  }
+}

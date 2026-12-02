@@ -1,0 +1,78 @@
+{
+  "city": "台北",
+  "years": [
+    2021,
+    2024
+  ],
+  "hours": 35064,
+  "districts": [
+    "大同區",
+    "萬華區",
+    "中山區",
+    "大安區",
+    "中正區",
+    "松山區",
+    "信義區",
+    "士林區",
+    "北投區",
+    "文山區",
+    "南港區",
+    "內湖區"
+  ],
+  "zone_names": [
+    "Zone0_中山區",
+    "Zone1_文山區",
+    "Zone2_北投區",
+    "Zone3_南港區",
+    "Zone4_中正區",
+    "Zone5_大安區",
+    "Zone6_士林區",
+    "Zone7_內湖區"
+  ],
+  "district_to_zone": {
+    "大同區": 0,
+    "萬華區": 4,
+    "中山區": 0,
+    "大安區": 5,
+    "中正區": 4,
+    "松山區": 5,
+    "信義區": 5,
+    "士林區": 6,
+    "北投區": 2,
+    "文山區": 1,
+    "南港區": 3,
+    "內湖區": 7
+  },
+  "accidents": 96258,
+  "deaths": 264,
+  "injuries": 128227,
+  "accidents_per_day_citywide": 65.89,
+  "mean_hourly_per_district": [
+    0.1751,
+    0.1953,
+    0.3683,
+    0.292,
+    0.256,
+    0.1564,
+    0.2535,
+    0.2564,
+    0.2154,
+    0.2052,
+    0.1134,
+    0.2582
+  ],
+  "thirty_min_bin_zero_fraction": 0.8538,
+  "peak_day_hour": 8,
+  "stats_raw": {
+    "rows_total": 701132,
+    "rows_out_of_range": 479604,
+    "accidents": 96258,
+    "dead_total": 264,
+    "inj_total": 128227,
+    "dup_skipped": 125270,
+    "bad_time": 0,
+    "unknown_district": 0,
+    "seq_ne_1": 0
+  },
+  "note": "counts = 事故件数(去重后)，非车流量；年分已由民国年+1911 换算"
+}
