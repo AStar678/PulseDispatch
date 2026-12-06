@@ -1,0 +1,277 @@
+\begin{thebibliography}{38}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Achiam et~al.(2017)Achiam, Held, Tamar, and Abbeel]{achiam2017cpo}
+Joshua Achiam, David Held, Aviv Tamar, and Pieter Abbeel.
+\newblock Constrained policy optimization.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine
+  Learning (ICML)}, pages 22--31, 2017.
+
+\bibitem[Brotcorne et~al.(2003)Brotcorne, Laporte, and
+  Semet]{brotcorne2003ambulance}
+Luce Brotcorne, Gilbert Laporte, and Fr{\'e}d{\'e}ric Semet.
+\newblock Ambulance location and relocation models.
+\newblock \emph{European Journal of Operational Research}, 147\penalty0
+  (3):\penalty0 451--463, 2003.
+
+\bibitem[Church and ReVelle(1974)]{church1974mclp}
+Richard Church and Charles ReVelle.
+\newblock The maximal covering location problem.
+\newblock \emph{Papers of the Regional Science Association}, 32\penalty0
+  (1):\penalty0 101--118, 1974.
+
+\bibitem[Daskin(1983)]{daskin1983mexclp}
+Mark~S. Daskin.
+\newblock A maximum expected covering location model: Formulation, properties
+  and heuristic solution.
+\newblock \emph{Transportation Science}, 17\penalty0 (1):\penalty0 48--70,
+  1983.
+
+\bibitem[Fan et~al.(2023)Fan, Wang, Wang, Wang, Zhou, and Fu]{fan2023dishts}
+Wei Fan, Pengyang Wang, Dongkun Wang, Dongjie Wang, Yuanchun Zhou, and Yanjie
+  Fu.
+\newblock Dish-ts: A general paradigm for alleviating distribution shift in
+  time series forecasting.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~37, pages 7522--7529, 2023.
+
+\bibitem[Gendreau et~al.(2001)Gendreau, Laporte, and
+  Semet]{gendreau2001dynamic}
+Michel Gendreau, Gilbert Laporte, and Fr{\'e}d{\'e}ric Semet.
+\newblock A dynamic model and parallel tabu search heuristic for real-time
+  ambulance relocation.
+\newblock \emph{Parallel Computing}, 27\penalty0 (12):\penalty0 1641--1653,
+  2001.
+
+\bibitem[Guo et~al.(2019)Guo, Lin, Feng, Song, and Wan]{guo2019astgcn}
+Shengnan Guo, Youfang Lin, Ning Feng, Chao Song, and Huaiyu Wan.
+\newblock Attention based spatial-temporal graph convolutional networks for
+  traffic flow forecasting.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~33, pages 922--929, 2019.
+
+\bibitem[Hester et~al.(2018)Hester, Vecerik, Pietquin, Lanctot, Schaul, Piot,
+  Horgan, Quan, Sendonaris, Osband, et~al.]{hester2018dqfd}
+Todd Hester, Matej Vecerik, Olivier Pietquin, Marc Lanctot, Tom Schaul, Bilal
+  Piot, Dan Horgan, John Quan, Andrew Sendonaris, Ian Osband, et~al.
+\newblock Deep q-learning from demonstrations.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~32, pages 3223--3230, 2018.
+
+\bibitem[Huang and Onta{\~n}{\'o}n(2022)]{huang2022masking}
+Shengyi Huang and Santiago Onta{\~n}{\'o}n.
+\newblock A closer look at invalid action masking in policy gradient
+  algorithms.
+\newblock In \emph{The International FLAIRS Conference Proceedings}, volume~35,
+  2022.
+
+\bibitem[Ji et~al.(2019)Ji, Zheng, Wang, and Li]{ji2019deep}
+Shenggong Ji, Yu~Zheng, Zhaoyuan Wang, and Tianrui Li.
+\newblock A deep reinforcement learning-enabled dynamic redeployment system for
+  mobile ambulances.
+\newblock \emph{Proceedings of the ACM on Interactive, Mobile, Wearable and
+  Ubiquitous Technologies}, 3\penalty0 (1):\penalty0 1--20, 2019.
+
+\bibitem[Kim et~al.(2025)Kim, Kim, Mok, and Yoon]{kim2025tafas}
+HyunGi Kim, Siwon Kim, Jisoo Mok, and Sungroh Yoon.
+\newblock Battling the non-stationarity in time series forecasting via
+  test-time adaptation.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~39, pages 17868--17876, 2025.
+
+\bibitem[Kim et~al.(2022)Kim, Kim, Tae, Park, Choi, and Choo]{kim2022revin}
+Taesung Kim, Jinhee Kim, Yunwon Tae, Cheonbok Park, Jang-Ho Choi, and Jaegul
+  Choo.
+\newblock Reversible instance normalization for accurate time-series
+  forecasting against distribution shift.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Li et~al.(2018)Li, Yu, Shahabi, and Liu]{li2018dcrnn}
+Yaguang Li, Rose Yu, Cyrus Shahabi, and Yan Liu.
+\newblock Diffusion convolutional recurrent neural network: Data-driven traffic
+  forecasting.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2018.
+
+\bibitem[Li et~al.(2024)Li, Xia, Tang, Xu, Shi, Xia, Yin, and
+  Huang]{li2024opencity}
+Zhonghang Li, Lianghao Xia, Jiabin Tang, Yong Xu, Lei Shi, Long Xia, Dawei Yin,
+  and Chao Huang.
+\newblock Opencity: Open spatio-temporal foundation models for traffic
+  prediction.
+\newblock \emph{arXiv preprint arXiv:2408.10269}, 2024.
+
+\bibitem[Liu et~al.(2022)Liu, Wu, Wang, and Long]{liu2022nonstationary}
+Yong Liu, Haixu Wu, Jianmin Wang, and Mingsheng Long.
+\newblock Non-stationary transformers: Exploring the stationarity in time
+  series forecasting.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~35, pages 9881--9893, 2022.
+
+\bibitem[Liu et~al.(2024)Liu, Hu, Zhang, Wu, Wang, Ma, and
+  Long]{liu2024itransformer}
+Yong Liu, Tengge Hu, Haoran Zhang, Haixu Wu, Shiyu Wang, Lintao Ma, and
+  Mingsheng Long.
+\newblock itransformer: Inverted transformers are effective for time series
+  forecasting.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\bibitem[Maxwell et~al.(2010)Maxwell, Restrepo, Henderson, and
+  Topaloglu]{maxwell2010adp}
+Matthew~S. Maxwell, Mateo Restrepo, Shane~G. Henderson, and Huseyin Topaloglu.
+\newblock Approximate dynamic programming for ambulance redeployment.
+\newblock \emph{INFORMS Journal on Computing}, 22\penalty0 (2):\penalty0
+  266--281, 2010.
+
+\bibitem[Mnih et~al.(2015)Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare,
+  Graves, Riedmiller, Fidjeland, Ostrovski, et~al.]{mnih2015dqn}
+Volodymyr Mnih, Koray Kavukcuoglu, David Silver, Andrei~A. Rusu, Joel Veness,
+  Marc~G. Bellemare, Alex Graves, Martin Riedmiller, Andreas~K. Fidjeland,
+  Georg Ostrovski, et~al.
+\newblock Human-level control through deep reinforcement learning.
+\newblock \emph{Nature}, 518\penalty0 (7540):\penalty0 529--533, 2015.
+
+\bibitem[Nie et~al.(2023)Nie, Nguyen, Sinthong, and
+  Kalagnanam]{nie2023patchtst}
+Yuqi Nie, Nam~H. Nguyen, Phanwadee Sinthong, and Jayant Kalagnanam.
+\newblock A time series is worth 64 words: Long-term forecasting with
+  transformers.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Pham et~al.(2023)Pham, Liu, Sahoo, and Hoi]{pham2023fsnet}
+Quang Pham, Chenghao Liu, Doyen Sahoo, and Steven C.~H. Hoi.
+\newblock Learning fast and slow for online time series forecasting.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Schmid(2012)]{schmid2012solving}
+Verena Schmid.
+\newblock Solving the dynamic ambulance relocation and dispatching problem
+  using approximate dynamic programming.
+\newblock \emph{European Journal of Operational Research}, 219\penalty0
+  (3):\penalty0 611--621, 2012.
+
+\bibitem[Schulman et~al.(2016)Schulman, Moritz, Levine, Jordan, and
+  Abbeel]{schulman2016gae}
+John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, and Pieter
+  Abbeel.
+\newblock High-dimensional continuous control using generalized advantage
+  estimation.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2016.
+
+\bibitem[Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford, and
+  Klimov]{schulman2017ppo}
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+\newblock Proximal policy optimization algorithms.
+\newblock \emph{arXiv preprint arXiv:1707.06347}, 2017.
+
+\bibitem[Setzler et~al.(2009)Setzler, Saydam, and Park]{setzler2009ems}
+Hubert Setzler, Cem Saydam, and Sungjune Park.
+\newblock Ems call volume predictions: A comparative study.
+\newblock \emph{Computers \& Operations Research}, 36\penalty0 (6):\penalty0
+  1843--1851, 2009.
+
+\bibitem[Song et~al.(2020)Song, Lin, Guo, and Wan]{song2020stsgcn}
+Chao Song, Youfang Lin, Shengnan Guo, and Huaiyu Wan.
+\newblock Spatial-temporal synchronous graph convolutional networks: A new
+  framework for spatial-temporal network data forecasting.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~34, pages 914--921, 2020.
+
+\bibitem[Tessler et~al.(2019)Tessler, Mankowitz, and Mannor]{tessler2019rcpo}
+Chen Tessler, Daniel~J. Mankowitz, and Shie Mannor.
+\newblock Reward constrained policy optimization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2019.
+
+\bibitem[van Barneveld et~al.(2016)van Barneveld, Bhulai, and van~der
+  Mei]{vanbarneveld2016effect}
+T.~C. van Barneveld, S.~Bhulai, and R.~D. van~der Mei.
+\newblock The effect of ambulance relocations on the performance of ambulance
+  service providers.
+\newblock \emph{European Journal of Operational Research}, 252\penalty0
+  (1):\penalty0 257--269, 2016.
+
+\bibitem[van Hasselt et~al.(2016)van Hasselt, Guez, and
+  Silver]{vanhasselt2016ddqn}
+Hado van Hasselt, Arthur Guez, and David Silver.
+\newblock Deep reinforcement learning with double q-learning.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~30, pages 2094--2100, 2016.
+
+\bibitem[Vinyals et~al.(2015)Vinyals, Fortunato, and
+  Jaitly]{vinyals2015pointer}
+Oriol Vinyals, Meire Fortunato, and Navdeep Jaitly.
+\newblock Pointer networks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~28, pages 2692--2700, 2015.
+
+\bibitem[Wang et~al.(2021{\natexlab{a}})Wang, Lin, Guo, and Wan]{wang2021gsnet}
+Beibei Wang, Youfang Lin, Shengnan Guo, and Huaiyu Wan.
+\newblock Gsnet: Learning spatial-temporal correlations from geographical and
+  semantic aspects for traffic accident risk forecasting.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~35, pages 4402--4409, 2021{\natexlab{a}}.
+
+\bibitem[Wang et~al.(2021{\natexlab{b}})Wang, Shelhamer, Liu, Olshausen, and
+  Darrell]{wang2021tent}
+Dequan Wang, Evan Shelhamer, Shaoteng Liu, Bruno Olshausen, and Trevor Darrell.
+\newblock Tent: Fully test-time adaptation by entropy minimization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021{\natexlab{b}}.
+
+\bibitem[Wang et~al.(2022)Wang, Fink, Van~Gool, and Dai]{wang2022cotta}
+Qin Wang, Olga Fink, Luc Van~Gool, and Dengxin Dai.
+\newblock Continual test-time domain adaptation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition (CVPR)}, pages 7201--7211, 2022.
+
+\bibitem[Wu et~al.(2023)Wu, Hu, Liu, Zhou, Wang, and Long]{wu2023timesnet}
+Haixu Wu, Tengge Hu, Yong Liu, Hang Zhou, Jianmin Wang, and Mingsheng Long.
+\newblock Timesnet: Temporal 2d-variation modeling for general time series
+  analysis.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Wu et~al.(2019)Wu, Pan, Long, Jiang, and Zhang]{wu2019graphwavenet}
+Zonghan Wu, Shirui Pan, Guodong Long, Jing Jiang, and Chengqi Zhang.
+\newblock Graph wavenet for deep spatial-temporal graph modeling.
+\newblock In \emph{Proceedings of the 28th International Joint Conference on
+  Artificial Intelligence (IJCAI)}, pages 1907--1913, 2019.
+
+\bibitem[Yu et~al.(2018)Yu, Yin, and Zhu]{yu2018stgcn}
+Bing Yu, Haoteng Yin, and Zhanxing Zhu.
+\newblock Spatio-temporal graph convolutional networks: A deep learning
+  framework for traffic forecasting.
+\newblock In \emph{Proceedings of the 27th International Joint Conference on
+  Artificial Intelligence (IJCAI)}, pages 3634--3640, 2018.
+
+\bibitem[Yuan et~al.(2018)Yuan, Zhou, and Yang]{yuan2018heteroconvlstm}
+Zhuoning Yuan, Xun Zhou, and Tianbao Yang.
+\newblock Hetero-convlstm: A deep learning approach to traffic accident
+  prediction on heterogeneous spatio-temporal data.
+\newblock In \emph{Proceedings of the 24th ACM SIGKDD International Conference
+  on Knowledge Discovery \& Data Mining (KDD)}, pages 984--992, 2018.
+
+\bibitem[Zeng et~al.(2023)Zeng, Chen, Zhang, and Xu]{zeng2023dlinear}
+Ailing Zeng, Muxi Chen, Lei Zhang, and Qiang Xu.
+\newblock Are transformers effective for time series forecasting?
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~37, pages 11121--11128, 2023.
+
+\bibitem[Zhou et~al.(2020)Zhou, Wang, Xie, Chen, and Liu]{zhou2020riskoracle}
+Zhengyang Zhou, Yang Wang, Xike Xie, Lianliang Chen, and Hengchang Liu.
+\newblock Riskoracle: A minute-level citywide traffic accident forecasting
+  framework.
+\newblock \emph{Proceedings of the AAAI Conference on Artificial Intelligence},
+  34\penalty0 (01):\penalty0 1258--1265, 2020.
+
+\end{thebibliography}

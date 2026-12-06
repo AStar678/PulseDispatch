@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="410" viewBox="0 0 1180 410">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr_blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr_green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="sh" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }</style>
+
+  <text x="590.0" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">PulseDispatch: Closed-Loop Drift-Aware Forecasting &amp; Safe RL Emergency Redeployment Framework</text>
+
+  <g filter="url(#sh)">
+    <rect x="24" y="65" width="190" height="215" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <rect x="24" y="65" width="190" height="30" rx="10" fill="#475569"/>
+    <text x="119" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Multi-City Event Stream</text>
+    <text x="38" y="118" font-size="11" font-weight="600" fill="#1e293b">Historical Counts Y[t-L:t-1]</text>
+    <text x="38" y="135" font-size="10.2" fill="#475569">• 30m / 2h discrete arrivals</text>
+    <text x="38" y="151" font-size="10.2" fill="#475569">• N = 8 or 31 official zones</text>
+    <text x="38" y="175" font-size="11" font-weight="600" fill="#1e293b">Spatial &amp; Calendar Priors</text>
+    <text x="38" y="192" font-size="10.2" fill="#475569">• Travel-time graph A (N×N)</text>
+    <text x="38" y="208" font-size="10.2" fill="#475569">• Sin/cos day &amp; week slots</text>
+    <text x="38" y="224" font-size="10.2" fill="#475569">• Train weekly-slot prior λ̄</text>
+    <rect x="36" y="240" width="166" height="28" rx="5" fill="#e2e8f0"/>
+    <text x="119" y="258" text-anchor="middle" font-size="10.2" font-weight="600" fill="#334155">7.4M+ Real Incidents (4 Cities)</text>
+  </g>
+
+  <line x1="214" y1="172" x2="250" y2="172" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+
+  <g filter="url(#sh)">
+    <rect x="256" y="65" width="235" height="215" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+    <rect x="256" y="65" width="235" height="30" rx="10" fill="#2563eb"/>
+    <text x="373" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Stage 1: STCountNet Forecaster</text>
+    <rect x="270" y="106" width="207" height="38" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+    <text x="373" y="122" text-anchor="middle" font-size="10.8" font-weight="600" fill="#1e40af">Input Projection + Node Emb E</text>
+    <text x="373" y="137" text-anchor="middle" font-size="9.8" fill="#475569">[y, log(1+y), sin/cos(t)] → d=64</text>
+    <rect x="270" y="153" width="207" height="48" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+    <text x="373" y="170" text-anchor="middle" font-size="10.8" font-weight="600" fill="#1e40af">Dilated Gated ST Blocks (×4–5)</text>
+    <text x="373" y="185" text-anchor="middle" font-size="9.8" fill="#475569">Causal TCN (d=1,2,4,8,16) + Graph A</text>
+    <text x="373" y="196" text-anchor="middle" font-size="9.5" fill="#64748b">Residual + LayerNorm</text>
+    <rect x="270" y="210" width="207" height="56" rx="6" fill="#dbeafe" stroke="#60a5fa"/>
+    <text x="373" y="227" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1e3a8a">Prior-Anchored Poisson Head</text>
+    <text x="373" y="242" text-anchor="middle" font-size="9.8" fill="#1e40af">λ_base = Softplus(Softplus⁻¹(λ̄) + Δ)</text>
+    <text x="373" y="257" text-anchor="middle" font-size="9.5" fill="#334155">Trained via Poisson NLL (Offline)</text>
+  </g>
+
+  <line x1="491" y1="172" x2="527" y2="172" stroke="#2563eb" stroke-width="2" marker-end="url(#arr_blue)"/>
+
+  <g filter="url(#sh)">
+    <rect x="533" y="65" width="235" height="215" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/>
+    <rect x="533" y="65" width="235" height="30" rx="10" fill="#059669"/>
+    <text x="650" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Stage 2: Causal DA-TTA Module</text>
+    <rect x="547" y="106" width="207" height="44" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="650" y="123" text-anchor="middle" font-size="10.8" font-weight="600" fill="#065f46">EMA Drift Gate (τ = 80th pct)</text>
+    <text x="650" y="139" text-anchor="middle" font-size="9.8" fill="#475569">Normal: K=1 step | Drift: K=3 steps</text>
+    <rect x="547" y="159" width="207" height="54" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="650" y="176" text-anchor="middle" font-size="10.8" font-weight="600" fill="#065f46">Closed-Form Online Update (t-1)</text>
+    <text x="650" y="191" text-anchor="middle" font-size="9.6" fill="#334155">∇J(a) = (λ_base·e^a - y) + μa + γ_s L·a</text>
+    <text x="650" y="205" text-anchor="middle" font-size="9.4" fill="#64748b">Graph Laplacian smoothing (no backprop)</text>
+    <rect x="547" y="222" width="207" height="44" rx="6" fill="#d1fae5" stroke="#34d399"/>
+    <text x="650" y="240" text-anchor="middle" font-size="10.8" font-weight="700" fill="#064e3b">Calibrated Demand λ_DA</text>
+    <text x="650" y="255" text-anchor="middle" font-size="9.8" fill="#065f46">λ_DA = λ_base ⊙ exp(a_t), Bias ≈ 1.00</text>
+  </g>
+
+  <line x1="768" y1="172" x2="804" y2="172" stroke="#059669" stroke-width="2" marker-end="url(#arr_green)"/>
+
+  <g filter="url(#sh)">
+    <rect x="810" y="65" width="346" height="215" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+    <rect x="810" y="65" width="346" height="30" rx="10" fill="#d97706"/>
+    <text x="983" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Stage 3: BC-Warm-Started MaskablePPO</text>
+    <rect x="824" y="106" width="318" height="42" rx="6" fill="#ffffff" stroke="#fde68a"/>
+    <text x="983" y="122" text-anchor="middle" font-size="10.8" font-weight="600" fill="#92400e">State s_t (6N+4 dims) + BC Warm-Start</text>
+    <text x="983" y="138" text-anchor="middle" font-size="9.8" fill="#475569">Idle/Total units, ETA, λ_DA (30m &amp; 2h), calendar</text>
+    <rect x="824" y="157" width="318" height="48" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+    <text x="983" y="174" text-anchor="middle" font-size="10.8" font-weight="700" fill="#92400e">Hard Safety Action Mask M(s_t)</text>
+    <text x="983" y="190" text-anchor="middle" font-size="9.9" fill="#78350f">Valid (u→v) iff idle[u] ≥ 2 | Invalid logits → -10⁹</text>
+    <text x="983" y="201" text-anchor="middle" font-size="9.4" fill="#92400e">|A| = 57 (8 zones) or 931 (31 NYC zones)</text>
+    <rect x="824" y="214" width="318" height="52" rx="6" fill="#ffffff" stroke="#fde68a"/>
+    <text x="983" y="231" text-anchor="middle" font-size="10.8" font-weight="600" fill="#92400e">Proactive Redeployment Action a_t</text>
+    <text x="983" y="246" text-anchor="middle" font-size="9.8" fill="#475569">Reward: -(Response + 2·I[τ&gt;10m])/100 - 0.05·Move</text>
+    <text x="983" y="259" text-anchor="middle" font-size="9.5" fill="#059669" font-weight="600">Cuts redeployments 75.7%–88.8% vs. Heuristic</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="256" y="318" width="900" height="68" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+    <text x="706" y="342" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Continuous-Time Emergency Environment &amp; FastAPI/PyTorch Command Platform</text>
+    <text x="706" y="362" text-anchor="middle" font-size="10.8" fill="#334155">Exact C Event Kernel (1.63M NYC events/yr)  |  Live Web Command UI (Leaflet + 60fps Dispatch Arcs)  |  4.67 ms CPU Latency</text>
+    <text x="706" y="377" text-anchor="middle" font-size="9.8" fill="#64748b">Closed-Loop Feedback: Completed step (t-1) arrivals y_(t-1) feed DA-TTA; updated fleet state feeds MaskablePPO</text>
+  </g>
+
+  <path d="M 983 280 L 983 314" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M 650 318 L 650 284" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr_green)"/>
+  <text x="660" y="304" font-size="9.8" font-weight="600" fill="#059669">Lagged y_(t-1)</text>
+  <text x="992" y="304" font-size="9.8" font-weight="600" fill="#334155">Dispatch Cmd a_t</text>
+</svg>

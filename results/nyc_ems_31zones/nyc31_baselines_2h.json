@@ -1,0 +1,157 @@
+{
+  "city": "NYC_EMS_31Zones",
+  "total_events_2021_2024": 6322080,
+  "test_events_2024": 1629121,
+  "zones": [
+    "B1_Bronx_South_MottHaven",
+    "B2_Bronx_Central_Concourse",
+    "B3_Bronx_East_Soundview",
+    "B4_Bronx_NorthEast_Pelham",
+    "B5_Bronx_NorthWest_Fordham",
+    "K1_Brooklyn_South_ConeyIsland",
+    "K2_Brooklyn_Flatbush_Midwood",
+    "K3_Brooklyn_EastNewYork",
+    "K4_Brooklyn_CrownHeights_Brownsville",
+    "K5_Brooklyn_BedStuy_Bushwick",
+    "K6_Brooklyn_Downtown_ParkSlope",
+    "K7_Brooklyn_Williamsburg_Greenpoint",
+    "M1_Manhattan_Lower_FiDi",
+    "M2_Manhattan_MidtownSouth_LES",
+    "M3_Manhattan_MidtownWest",
+    "M4_Manhattan_MidtownEast",
+    "M5_Manhattan_UpperWestSide",
+    "M6_Manhattan_UpperEastSide",
+    "M7_Manhattan_CentralHarlem",
+    "M8_Manhattan_EastHarlem",
+    "M9_Manhattan_WashingtonHeights",
+    "Q1_Queens_Rockaways",
+    "Q2_Queens_Jamaica_SouthEast",
+    "Q3_Queens_OzonePark_Woodhaven",
+    "Q4_Queens_Flushing_NorthEast",
+    "Q5_Queens_ForestHills_RegoPark",
+    "Q6_Queens_Elmhurst_Corona",
+    "Q7_Queens_Astoria_LIC",
+    "S1_StatenIsland_NorthShore",
+    "S2_StatenIsland_MidIsland",
+    "S3_StatenIsland_SouthShore"
+  ],
+  "prediction": {
+    "1_Repeat_Last": {
+      "R2": 0.5406182267087056,
+      "RMSE": 5.5111157190823175,
+      "MAE": 4.149258613586426,
+      "NLL": -18.745956420898438,
+      "Top5Cov": 0.2884751856327057,
+      "Top10Cov": 0.4964616000652313,
+      "BiasRatio": 1.0000208616256714
+    },
+    "2_Historical_Avg": {
+      "R2": 0.5590171731115792,
+      "RMSE": 5.399623624612699,
+      "MAE": 4.090585231781006,
+      "NLL": -19.30638313293457,
+      "Top5Cov": 0.30822694301605225,
+      "Top10Cov": 0.5198336839675903,
+      "BiasRatio": 0.945471465587616
+    },
+    "3_Recent_7d": {
+      "R2": 0.5733680547421852,
+      "RMSE": 5.311037109015512,
+      "MAE": 4.050797939300537,
+      "NLL": -19.335891723632812,
+      "Top5Cov": 0.3081827461719513,
+      "Top10Cov": 0.5194758176803589,
+      "BiasRatio": 1.0003451108932495
+    },
+    "4_Ridge_Regression": {
+      "R2": 0.7679940418403978,
+      "RMSE": 3.916536870117869,
+      "MAE": 2.941356897354126,
+      "NLL": -19.80875015258789,
+      "Top5Cov": 0.3070926070213318,
+      "Top10Cov": 0.5196114778518677,
+      "BiasRatio": 0.9752191305160522
+    },
+    "5_Weekday_Slot": {
+      "R2": 0.7732501995457846,
+      "RMSE": 3.87191760614705,
+      "MAE": 2.879460334777832,
+      "NLL": -19.82953643798828,
+      "Top5Cov": 0.308234304189682,
+      "Top10Cov": 0.5195832848548889,
+      "BiasRatio": 0.9454002380371094
+    },
+    "6_Weekday_Slot_Cal": {
+      "R2": 0.7823690697514208,
+      "RMSE": 3.7932630399237106,
+      "MAE": 2.8699429035186768,
+      "NLL": -19.8460636138916,
+      "Top5Cov": 0.308234304189682,
+      "Top10Cov": 0.5195832848548889,
+      "BiasRatio": 1.0183769464492798
+    },
+    "7_DLinear": {
+      "R2": 0.773390249895443,
+      "RMSE": 3.8707206244179937,
+      "MAE": 2.9266655445098877,
+      "NLL": -19.819462458292644,
+      "Top5Cov": 0.3076941470305125,
+      "Top10Cov": 0.5192082126935323,
+      "BiasRatio": 1.0051676034927368
+    },
+    "8_LSTM": {
+      "R2": 0.7164885496241932,
+      "RMSE": 4.325934458475195,
+      "MAE": 3.1805290381113687,
+      "NLL": -19.71519406636556,
+      "Top5Cov": 0.30822694301605225,
+      "Top10Cov": 0.5198997855186462,
+      "BiasRatio": 0.9389922221501669
+    },
+    "9_GRU": {
+      "R2": 0.774061773243598,
+      "RMSE": 3.8649218392645235,
+      "MAE": 2.8878275553385415,
+      "NLL": -19.83262888590495,
+      "Top5Cov": 0.30823246637980145,
+      "Top10Cov": 0.5198398232460022,
+      "BiasRatio": 0.9709998965263367
+    },
+    "10_STCountNet_Frozen": {
+      "R2": 0.7918011444279136,
+      "RMSE": 3.7101527964283516,
+      "MAE": 2.8027801513671875,
+      "NLL": -19.86695734659831,
+      "Top5Cov": 0.30819175640741986,
+      "Top10Cov": 0.5206875205039978,
+      "BiasRatio": 1.0016382137934368
+    },
+    "11_STCountNet_StaticSN": {
+      "R2": 0.7929102722296465,
+      "RMSE": 3.7002571596914904,
+      "MAE": 2.7929118474324546,
+      "NLL": -19.869630177815754,
+      "Top5Cov": 0.30839534600575763,
+      "Top10Cov": 0.5210699637730917,
+      "BiasRatio": 0.9985260168711344
+    },
+    "12_STCountNet_DA_TTA": {
+      "R2": 0.7925320622408217,
+      "RMSE": 3.7036344767442384,
+      "MAE": 2.7919228871663413,
+      "NLL": -19.869102478027344,
+      "Top5Cov": 0.3083634277184804,
+      "Top10Cov": 0.5207585493723551,
+      "BiasRatio": 0.9928383827209473
+    },
+    "13_DA_TTA_Permuted": {
+      "R2": 0.7923131253872203,
+      "RMSE": 3.705588168738059,
+      "MAE": 2.79339869817098,
+      "NLL": -19.868520736694336,
+      "Top5Cov": 0.30839576323827106,
+      "Top10Cov": 0.520792285601298,
+      "BiasRatio": 0.9924755295117696
+    }
+  }
+}

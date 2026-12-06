@@ -1,0 +1,190 @@
+{
+  "ablation_14v": {
+    "1_Static_Proportional": {
+      "MeanRespMin": 21.82074237519338,
+      "MedianRespMin": 14.048124313354492,
+      "P90RespMin": 45.944824370101564,
+      "Timeout10Pct": 68.85447928899714,
+      "Timeout15Pct": 48.64947153233874,
+      "Redeploys": 0
+    },
+    "2_Heuristic_DATTA_30m": {
+      "MeanRespMin": 21.03330214019049,
+      "MedianRespMin": 13.122267723083496,
+      "P90RespMin": 44.948041376855706,
+      "Timeout10Pct": 63.63939512562887,
+      "Timeout15Pct": 44.82043698258739,
+      "Redeploys": 9115
+    },
+    "3_PPO_NoMask_NoBC": {
+      "MeanRespMin": 21.141600016133808,
+      "MedianRespMin": 14.048124313354492,
+      "P90RespMin": 44.444411240459885,
+      "Timeout10Pct": 64.06999840517304,
+      "Timeout15Pct": 47.65632928827222,
+      "Redeploys": 15358
+    },
+    "4_PPO_Mask_NoBC": {
+      "MeanRespMin": 22.13611392064346,
+      "MedianRespMin": 14.858835004793946,
+      "P90RespMin": 46.704054785962235,
+      "Timeout10Pct": 70.58849114871036,
+      "Timeout15Pct": 49.82239427022168,
+      "Redeploys": 1183
+    },
+    "5_PPO_BC_NoMask": {
+      "MeanRespMin": 21.82074237519338,
+      "MedianRespMin": 14.048124313354492,
+      "P90RespMin": 45.944824370101564,
+      "Timeout10Pct": 68.85447928899714,
+      "Timeout15Pct": 48.64947153233874,
+      "Redeploys": 0
+    },
+    "6_MaskablePPO_Full": {
+      "MeanRespMin": 21.001116895838948,
+      "MedianRespMin": 13.216352822288172,
+      "P90RespMin": 44.60830029904611,
+      "Timeout10Pct": 64.37736505589143,
+      "Timeout15Pct": 45.30178475635394,
+      "Redeploys": 2219
+    }
+  },
+  "sensitivity": {
+    "12": {
+      "Reactive_ReturnHome": {
+        "MeanRespMin": 50.90021178147017,
+        "MedianRespMin": 27.642817524203565,
+        "P90RespMin": 125.23182455977005,
+        "Timeout10Pct": 77.14033027416527,
+        "Timeout15Pct": 66.21431574674148,
+        "Redeploys": 0
+      },
+      "Static_Proportional": {
+        "MeanRespMin": 36.671347513094354,
+        "MedianRespMin": 21.19593807484489,
+        "P90RespMin": 86.28962280548876,
+        "Timeout10Pct": 78.90913835848811,
+        "Timeout15Pct": 64.38461426935177,
+        "Redeploys": 0
+      },
+      "Heuristic_DATTA_30m": {
+        "MeanRespMin": 35.44570024238537,
+        "MedianRespMin": 20.271321632841136,
+        "P90RespMin": 84.9295667151917,
+        "Timeout10Pct": 75.4440143244458,
+        "Timeout15Pct": 61.432734548301504,
+        "Redeploys": 6834
+      },
+      "MaskablePPO_Full": {
+        "MeanRespMin": 35.51813325096452,
+        "MedianRespMin": 20.270009243082313,
+        "P90RespMin": 84.48467498602115,
+        "Timeout10Pct": 76.08484479433982,
+        "Timeout15Pct": 62.08951328780827,
+        "Redeploys": 1469
+      }
+    },
+    "14": {
+      "Reactive_ReturnHome": {
+        "MeanRespMin": 26.256073248611017,
+        "MedianRespMin": 14.048124313354492,
+        "P90RespMin": 62.256560036725205,
+        "Timeout10Pct": 63.920664607890046,
+        "Timeout15Pct": 48.81040407115828,
+        "Redeploys": 0
+      },
+      "Static_Proportional": {
+        "MeanRespMin": 21.82074237519338,
+        "MedianRespMin": 14.048124313354492,
+        "P90RespMin": 45.944824370101564,
+        "Timeout10Pct": 68.85447928899714,
+        "Timeout15Pct": 48.64947153233874,
+        "Redeploys": 0
+      },
+      "Heuristic_DATTA_30m": {
+        "MeanRespMin": 21.03330214019049,
+        "MedianRespMin": 13.122267723083496,
+        "P90RespMin": 44.948041376855706,
+        "Timeout10Pct": 63.63939512562887,
+        "Timeout15Pct": 44.82043698258739,
+        "Redeploys": 9115
+      },
+      "MaskablePPO_Full": {
+        "MeanRespMin": 21.001116895838948,
+        "MedianRespMin": 13.216352822288172,
+        "P90RespMin": 44.60830029904611,
+        "Timeout10Pct": 64.37736505589143,
+        "Timeout15Pct": 45.30178475635394,
+        "Redeploys": 2219
+      }
+    },
+    "16": {
+      "Reactive_ReturnHome": {
+        "MeanRespMin": 17.838374166625997,
+        "MedianRespMin": 10.454730987548828,
+        "P90RespMin": 36.28142411043628,
+        "Timeout10Pct": 53.00479897931074,
+        "Timeout15Pct": 36.283763211691536,
+        "Redeploys": 0
+      },
+      "Static_Proportional": {
+        "MeanRespMin": 16.47536366180002,
+        "MedianRespMin": 12.119384765625,
+        "P90RespMin": 30.63096126592718,
+        "Timeout10Pct": 60.22501558580894,
+        "Timeout15Pct": 36.33015817783771,
+        "Redeploys": 0
+      },
+      "Heuristic_DATTA_30m": {
+        "MeanRespMin": 15.707242369489732,
+        "MedianRespMin": 10.454730987548828,
+        "P90RespMin": 29.333292104490102,
+        "Timeout10Pct": 53.35276122540704,
+        "Timeout15Pct": 32.18360807852348,
+        "Redeploys": 10602
+      },
+      "MaskablePPO_Full": {
+        "MeanRespMin": 15.997221685776243,
+        "MedianRespMin": 12.119384765625,
+        "P90RespMin": 29.463054484687746,
+        "Timeout10Pct": 57.30213271860003,
+        "Timeout15Pct": 33.93791773592565,
+        "Redeploys": 1442
+      }
+    },
+    "18": {
+      "Reactive_ReturnHome": {
+        "MeanRespMin": 14.272889773358896,
+        "MedianRespMin": 9.10694408416748,
+        "P90RespMin": 24.193885803222656,
+        "Timeout10Pct": 43.80844678352398,
+        "Timeout15Pct": 27.64415060965885,
+        "Redeploys": 0
+      },
+      "Static_Proportional": {
+        "MeanRespMin": 13.941407866844171,
+        "MedianRespMin": 10.454730987548828,
+        "P90RespMin": 23.564449669839817,
+        "Timeout10Pct": 53.310715787337074,
+        "Timeout15Pct": 27.468719643918632,
+        "Redeploys": 0
+      },
+      "Heuristic_DATTA_30m": {
+        "MeanRespMin": 13.095629360556357,
+        "MedianRespMin": 9.10694408416748,
+        "P90RespMin": 22.330375635286334,
+        "Timeout10Pct": 44.70154988183782,
+        "Timeout15Pct": 22.563901816652894,
+        "Redeploys": 11400
+      },
+      "MaskablePPO_Full": {
+        "MeanRespMin": 13.331553323327427,
+        "MedianRespMin": 9.10694408416748,
+        "P90RespMin": 22.903060403524435,
+        "Timeout10Pct": 48.14202659011497,
+        "Timeout15Pct": 24.01084482333667,
+        "Redeploys": 1795
+      }
+    }
+  }
+}

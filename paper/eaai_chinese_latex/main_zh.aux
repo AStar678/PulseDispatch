@@ -1,0 +1,167 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\HyPL@Entry{0<</S/D>>}
+\citation{brotcorne2003ambulance,schmid2012solving}
+\@writefile{toc}{\contentsline {section}{\numberline {1}引言}{2}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{2}{引言}{section.1}{}}
+\citation{setzler2009ems}
+\citation{yu2018stgcn}
+\citation{li2018dcrnn}
+\citation{wu2019graphwavenet}
+\citation{guo2019astgcn}
+\citation{song2020stsgcn}
+\citation{yuan2018heteroconvlstm}
+\citation{zhou2020riskoracle}
+\citation{wang2021gsnet}
+\citation{zeng2023dlinear}
+\citation{nie2023patchtst}
+\citation{wu2023timesnet}
+\citation{liu2024itransformer}
+\citation{li2024opencity}
+\@writefile{toc}{\contentsline {section}{\numberline {2}相关工作与同类方法定性对比}{3}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{3}{相关工作与同类方法定性对比}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}城市应急需求与交通事故时空预测}{3}{subsection.2.1}\protected@file@percent }
+\citation{kim2022revin}
+\citation{liu2022nonstationary}
+\citation{fan2023dishts}
+\citation{pham2023fsnet}
+\citation{wang2021tent}
+\citation{wang2022cotta}
+\citation{kim2025tafas}
+\citation{church1974mclp}
+\citation{daskin1983mexclp}
+\citation{gendreau2001dynamic}
+\citation{maxwell2010adp,schmid2012solving}
+\citation{vanbarneveld2016effect}
+\citation{mnih2015dqn}
+\citation{vanhasselt2016ddqn}
+\citation{ji2019deep}
+\citation{achiam2017cpo}
+\citation{tessler2019rcpo}
+\citation{huang2022masking}
+\citation{hester2018dqfd}
+\citation{schulman2016gae}
+\citation{schulman2017ppo}
+\citation{vinyals2015pointer}
+\citation{yu2018stgcn}
+\citation{wu2019graphwavenet}
+\citation{wang2021gsnet}
+\citation{yuan2018heteroconvlstm}
+\citation{zeng2023dlinear}
+\citation{nie2023patchtst}
+\citation{kim2022revin}
+\citation{kim2025tafas}
+\citation{church1974mclp}
+\citation{maxwell2010adp,schmid2012solving}
+\citation{ji2019deep}
+\citation{tessler2019rcpo}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}非平稳时序与测试时自适应（TTA）}{4}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}应急车辆动态重部署：运筹优化与深度强化学习}{4}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}安全强化学习、动作掩码与分解式策略}{4}{subsection.2.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 代表性同类应急预测与动态调度方法的定性特征对比}}{5}{table.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:qualitative_comp}{{1}{5}{代表性同类应急预测与动态调度方法的定性特征对比}{table.caption.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}问题定义与约束 MDP 建模}{5}{section.3}\protected@file@percent }
+\newlabel{sec:problem}{{3}{5}{问题定义与约束 MDP 建模}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}时空应急计数预测}{5}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}30 分钟粒度安全重部署约束 MDP}{5}{subsection.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces PulseDispatch 闭环框架总体架构：STCountNet 先验锚定预测、DA-TTA 因果在线漂移校准与安全掩码强化学习调度。}}{6}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:arch}{{1}{6}{PulseDispatch 闭环框架总体架构：STCountNet 先验锚定预测、DA-TTA 因果在线漂移校准与安全掩码强化学习调度。}{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}方法论：PulseDispatch 三层抗失真防线}{6}{section.4}\protected@file@percent }
+\newlabel{sec:method}{{4}{6}{方法论：PulseDispatch 三层抗失真防线}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}防线一：周期先验锚定的图门控时空计数网络（STCountNet）}{6}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}防线二：严格因果的漂移感知测试时自适应（DA-TTA）}{6}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}防线三：从扁平安全掩码 PPO 到 $O(2N)$ 分解式安全掩码策略}{7}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}理论分析：收敛性、过载悖论、安全不变性与动作分解复杂度}{7}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:theory}{{4.4}{7}{理论分析：收敛性、过载悖论、安全不变性与动作分解复杂度}{subsection.4.4}{}}
+\citation{zeng2023dlinear}
+\citation{kim2022revin}
+\citation{yu2018stgcn}
+\citation{nie2023patchtst}
+\citation{wu2019graphwavenet}
+\citation{li2024opencity}
+\citation{wang2021gsnet}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 跨洲四城 2021--2024 真实应急事件基准数据集概况（严格 2024 全年盲测）}}{8}{table.caption.3}\protected@file@percent }
+\newlabel{tab:datasets}{{2}{8}{跨洲四城 2021--2024 真实应急事件基准数据集概况（严格 2024 全年盲测）}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}工程原型系统实现}{8}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}实验设置与跨洲四城多尺度数据集}{8}{section.5}\protected@file@percent }
+\newlabel{sec:setup}{{5}{8}{实验设置与跨洲四城多尺度数据集}{section.5}{}}
+\citation{zeng2023dlinear}
+\citation{kim2022revin}
+\citation{yu2018stgcn}
+\citation{nie2023patchtst}
+\citation{wu2019graphwavenet}
+\citation{church1974mclp}
+\citation{vanhasselt2016ddqn,ji2019deep}
+\citation{tessler2019rcpo}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 2024 全年盲测 2 小时预测对比：北美急救数据集（纽约 31 区 632 万起 \& 旧金山 8 区，3 种子均值）}}{9}{table.caption.4}\protected@file@percent }
+\newlabel{tab:pred_all1}{{3}{9}{2024 全年盲测 2 小时预测对比：北美急救数据集（纽约 31 区 632 万起 \& 旧金山 8 区，3 种子均值）}{table.caption.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}实验结果与分析}{9}{section.6}\protected@file@percent }
+\newlabel{sec:results}{{6}{9}{实验结果与分析}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}四城 17 模型 2 小时预测对比与跨尺度扩展性}{9}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}跨范式调度同类方法与安全 RL 消融对比（57 动作 vs. 931 动作）}{9}{subsection.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 2024 全年盲测 2 小时预测对比：东亚交通事故数据集（双北 8 区 \& 台北 8 区，3 种子均值）}}{10}{table.caption.5}\protected@file@percent }
+\newlabel{tab:pred_all2}{{4}{10}{2024 全年盲测 2 小时预测对比：东亚交通事故数据集（双北 8 区 \& 台北 8 区，3 种子均值）}{table.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}车队规模敏感性与 $O(2N)$ 分解策略突破 931 动作瓶颈}{10}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 双北都会区与台北市 2024 盲测 2 小时预测性能对比（3 种子均值）。}}{11}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:pred_tw}{{2}{11}{双北都会区与台北市 2024 盲测 2 小时预测性能对比（3 种子均值）。}{figure.caption.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 跨范式调度同类方法与安全 RL 消融总表（2024 全年盲测；Gain/1k 表示相对静态基线每千次调车节省的响应分钟数）}}{11}{table.caption.7}\protected@file@percent }
+\newlabel{tab:dispatch_peer}{{5}{11}{跨范式调度同类方法与安全 RL 消融总表（2024 全年盲测；Gain/1k 表示相对静态基线每千次调车节省的响应分钟数）}{table.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}支撑故事线的实证诊断分析}{11}{subsection.6.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 双北都会区 30 分钟粒度安全 RL 消融（14 车）与车队规模敏感性（12--18 车）盲测结果。}}{12}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:ablation_tw}{{3}{12}{双北都会区 30 分钟粒度安全 RL 消融（14 车）与车队规模敏感性（12--18 车）盲测结果。}{figure.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 纽约市官方 FDNY EMS 31 区大规模基准（632 万起事件，931 动作空间）预测与消融对比。}}{12}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:nyc_scale}{{4}{12}{纽约市官方 FDNY EMS 31 区大规模基准（632 万起事件，931 动作空间）预测与消融对比。}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}实时指挥平台工程延迟验证}{12}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}讨论与局限性}{12}{section.7}\protected@file@percent }
+\newlabel{sec:discussion}{{7}{12}{讨论与局限性}{section.7}{}}
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{achiam2017cpo}{{1}{2017}{{Achiam et~al.}}{{Achiam, Held, Tamar, and Abbeel}}}
+\bibcite{brotcorne2003ambulance}{{2}{2003}{{Brotcorne et~al.}}{{Brotcorne, Laporte, and Semet}}}
+\bibcite{church1974mclp}{{3}{1974}{{Church and ReVelle}}{{}}}
+\bibcite{daskin1983mexclp}{{4}{1983}{{Daskin}}{{}}}
+\bibcite{fan2023dishts}{{5}{2023}{{Fan et~al.}}{{Fan, Wang, Wang, Wang, Zhou, and Fu}}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 双北都会区车队规模敏感性分析（12--18 辆车，2024 全年盲测）}}{13}{table.caption.10}\protected@file@percent }
+\newlabel{tab:sens_tw}{{6}{13}{双北都会区车队规模敏感性分析（12--18 辆车，2024 全年盲测）}{table.caption.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 纽约 31 区车队规模敏感性与 $O(2N)$ 分解策略突破（140--200 辆救护车，2024 全年 163 万起真实事件）}}{13}{table.caption.11}\protected@file@percent }
+\newlabel{tab:sens_nyc}{{7}{13}{纽约 31 区车队规模敏感性与 $O(2N)$ 分解策略突破（140--200 辆救护车，2024 全年 163 万起真实事件）}{table.caption.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}结论}{13}{section.8}\protected@file@percent }
+\newlabel{sec:conclusion}{{8}{13}{结论}{section.8}{}}
+\bibcite{gendreau2001dynamic}{{6}{2001}{{Gendreau et~al.}}{{Gendreau, Laporte, and Semet}}}
+\bibcite{guo2019astgcn}{{7}{2019}{{Guo et~al.}}{{Guo, Lin, Feng, Song, and Wan}}}
+\bibcite{hester2018dqfd}{{8}{2018}{{Hester et~al.}}{{Hester, Vecerik, Pietquin, Lanctot, Schaul, Piot, Horgan, Quan, Sendonaris, Osband, et~al.}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 理论支撑实证诊断：(a) 纽约 FDNY EMS 2021--2024 年 48 个月真实需求漂移（+9.33\% 持续增长）；(b) 跨范式调度方法的单位调车运营效率对比（Gain per 1,000 Moves）。}}{14}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:diag}{{5}{14}{理论支撑实证诊断：(a) 纽约 FDNY EMS 2021--2024 年 48 个月真实需求漂移（+9.33\% 持续增长）；(b) 跨范式调度方法的单位调车运营效率对比（Gain per 1,000 Moves）。}{figure.caption.12}{}}
+\bibcite{huang2022masking}{{9}{2022}{{Huang and Onta{\~n}{\'o}n}}{{}}}
+\bibcite{ji2019deep}{{10}{2019}{{Ji et~al.}}{{Ji, Zheng, Wang, and Li}}}
+\bibcite{kim2025tafas}{{11}{2025}{{Kim et~al.}}{{Kim, Kim, Mok, and Yoon}}}
+\bibcite{kim2022revin}{{12}{2022}{{Kim et~al.}}{{Kim, Kim, Tae, Park, Choi, and Choo}}}
+\bibcite{li2018dcrnn}{{13}{2018}{{Li et~al.}}{{Li, Yu, Shahabi, and Liu}}}
+\bibcite{li2024opencity}{{14}{2024}{{Li et~al.}}{{Li, Xia, Tang, Xu, Shi, Xia, Yin, and Huang}}}
+\bibcite{liu2022nonstationary}{{15}{2022}{{Liu et~al.}}{{Liu, Wu, Wang, and Long}}}
+\bibcite{liu2024itransformer}{{16}{2024}{{Liu et~al.}}{{Liu, Hu, Zhang, Wu, Wang, Ma, and Long}}}
+\bibcite{maxwell2010adp}{{17}{2010}{{Maxwell et~al.}}{{Maxwell, Restrepo, Henderson, and Topaloglu}}}
+\bibcite{mnih2015dqn}{{18}{2015}{{Mnih et~al.}}{{Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare, Graves, Riedmiller, Fidjeland, Ostrovski, et~al.}}}
+\bibcite{nie2023patchtst}{{19}{2023}{{Nie et~al.}}{{Nie, Nguyen, Sinthong, and Kalagnanam}}}
+\bibcite{pham2023fsnet}{{20}{2023}{{Pham et~al.}}{{Pham, Liu, Sahoo, and Hoi}}}
+\bibcite{schmid2012solving}{{21}{2012}{{Schmid}}{{}}}
+\bibcite{schulman2016gae}{{22}{2016}{{Schulman et~al.}}{{Schulman, Moritz, Levine, Jordan, and Abbeel}}}
+\bibcite{schulman2017ppo}{{23}{2017}{{Schulman et~al.}}{{Schulman, Wolski, Dhariwal, Radford, and Klimov}}}
+\bibcite{setzler2009ems}{{24}{2009}{{Setzler et~al.}}{{Setzler, Saydam, and Park}}}
+\bibcite{song2020stsgcn}{{25}{2020}{{Song et~al.}}{{Song, Lin, Guo, and Wan}}}
+\bibcite{tessler2019rcpo}{{26}{2019}{{Tessler et~al.}}{{Tessler, Mankowitz, and Mannor}}}
+\bibcite{vanbarneveld2016effect}{{27}{2016}{{van Barneveld et~al.}}{{van Barneveld, Bhulai, and van~der Mei}}}
+\bibcite{vanhasselt2016ddqn}{{28}{2016}{{van Hasselt et~al.}}{{van Hasselt, Guez, and Silver}}}
+\bibcite{vinyals2015pointer}{{29}{2015}{{Vinyals et~al.}}{{Vinyals, Fortunato, and Jaitly}}}
+\bibcite{wang2021gsnet}{{30}{2021{a}}{{Wang et~al.}}{{Wang, Lin, Guo, and Wan}}}
+\bibcite{wang2021tent}{{31}{2021{b}}{{Wang et~al.}}{{Wang, Shelhamer, Liu, Olshausen, and Darrell}}}
+\bibcite{wang2022cotta}{{32}{2022}{{Wang et~al.}}{{Wang, Fink, Van~Gool, and Dai}}}
+\bibcite{wu2023timesnet}{{33}{2023}{{Wu et~al.}}{{Wu, Hu, Liu, Zhou, Wang, and Long}}}
+\bibcite{wu2019graphwavenet}{{34}{2019}{{Wu et~al.}}{{Wu, Pan, Long, Jiang, and Zhang}}}
+\bibcite{yu2018stgcn}{{35}{2018}{{Yu et~al.}}{{Yu, Yin, and Zhu}}}
+\bibcite{yuan2018heteroconvlstm}{{36}{2018}{{Yuan et~al.}}{{Yuan, Zhou, and Yang}}}
+\bibcite{zeng2023dlinear}{{37}{2023}{{Zeng et~al.}}{{Zeng, Chen, Zhang, and Xu}}}
+\bibcite{zhou2020riskoracle}{{38}{2020}{{Zhou et~al.}}{{Zhou, Wang, Xie, Chen, and Liu}}}
+\gdef \@abspage@last{17}

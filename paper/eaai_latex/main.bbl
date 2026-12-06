@@ -1,0 +1,54 @@
+\begin{thebibliography}{9}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Inproceedings
+\bibitem[{Huang and Onta{\~n}{\'o}n(2022)}]{huang2022masking}
+\bibinfo{author}{Huang, S.}, \bibinfo{author}{Onta{\~n}{\'o}n, S.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{A closer look at invalid action masking in policy gradient algorithms}, in: \bibinfo{booktitle}{The International FLAIRS Conference Proceedings}.
+%Type = Article
+\bibitem[{Ji et~al.(2019)Ji, Zheng, Wang and Li}]{ji2019deep}
+\bibinfo{author}{Ji, S.}, \bibinfo{author}{Zheng, Y.}, \bibinfo{author}{Wang, Z.}, \bibinfo{author}{Li, T.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{A deep reinforcement learning-enabled dynamic redeployment system for mobile ambulances}.
+\newblock \bibinfo{journal}{Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies} \bibinfo{volume}{3}, \bibinfo{pages}{1--20}.
+%Type = Article
+\bibitem[{Li et~al.(2024)Li, Xia, Tang, Xu, Shi, Xia, Yin and Huang}]{li2024opencity}
+\bibinfo{author}{Li, Z.}, \bibinfo{author}{Xia, L.}, \bibinfo{author}{Tang, J.}, \bibinfo{author}{Xu, Y.}, \bibinfo{author}{Shi, L.}, \bibinfo{author}{Xia, L.}, \bibinfo{author}{Yin, D.}, \bibinfo{author}{Huang, C.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Opencity: Open spatio-temporal foundation models for traffic prediction}.
+\newblock \bibinfo{journal}{arXiv preprint arXiv:2408.10269} .
+%Type = Article
+\bibitem[{Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford and Klimov}]{schulman2017ppo}
+\bibinfo{author}{Schulman, J.}, \bibinfo{author}{Wolski, F.}, \bibinfo{author}{Dhariwal, P.}, \bibinfo{author}{Radford, A.}, \bibinfo{author}{Klimov, O.}, \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Proximal policy optimization algorithms}.
+\newblock \bibinfo{journal}{arXiv preprint arXiv:1707.06347} .
+%Type = Inproceedings
+\bibitem[{Wang et~al.(2021a)Wang, Lin, Guo and Wan}]{wang2021gsnet}
+\bibinfo{author}{Wang, B.}, \bibinfo{author}{Lin, Y.}, \bibinfo{author}{Guo, S.}, \bibinfo{author}{Wan, H.}, \bibinfo{year}{2021}a.
+\newblock \bibinfo{title}{Gsnet: Learning spatial-temporal correlations from geographical and semantic aspects for traffic accident risk forecasting}, in: \bibinfo{booktitle}{Proceedings of the AAAI Conference on Artificial Intelligence}, pp. \bibinfo{pages}{4402--4409}.
+%Type = Inproceedings
+\bibitem[{Wang et~al.(2021b)Wang, Shelhamer, Liu, Olshausen and Darrell}]{wang2021tent}
+\bibinfo{author}{Wang, D.}, \bibinfo{author}{Shelhamer, E.}, \bibinfo{author}{Liu, S.}, \bibinfo{author}{Olshausen, B.}, \bibinfo{author}{Darrell, T.}, \bibinfo{year}{2021}b.
+\newblock \bibinfo{title}{Tent: Fully test-time adaptation by entropy minimization}, in: \bibinfo{booktitle}{International Conference on Learning Representations (ICLR)}.
+%Type = Inproceedings
+\bibitem[{Wu et~al.(2019)Wu, Pan, Long, Jiang and Zhang}]{wu2019graphwavenet}
+\bibinfo{author}{Wu, Z.}, \bibinfo{author}{Pan, S.}, \bibinfo{author}{Long, G.}, \bibinfo{author}{Jiang, J.}, \bibinfo{author}{Zhang, C.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Graph wavenet for deep spatial-temporal graph modeling}, in: \bibinfo{booktitle}{Proceedings of the Twenty-Eighth International Joint Conference on Artificial Intelligence (IJCAI)}, pp. \bibinfo{pages}{1907--1913}.
+%Type = Inproceedings
+\bibitem[{Yu et~al.(2018)Yu, Yin and Zhu}]{yu2018stgcn}
+\bibinfo{author}{Yu, B.}, \bibinfo{author}{Yin, H.}, \bibinfo{author}{Zhu, Z.}, \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Spatio-temporal graph convolutional networks: A deep learning framework for traffic forecasting}, in: \bibinfo{booktitle}{Proceedings of the Twenty-Seventh International Joint Conference on Artificial Intelligence (IJCAI)}, pp. \bibinfo{pages}{3634--3640}.
+%Type = Inproceedings
+\bibitem[{Zeng et~al.(2023)Zeng, Chen, Zhang and Xu}]{zeng2023dlinear}
+\bibinfo{author}{Zeng, A.}, \bibinfo{author}{Chen, M.}, \bibinfo{author}{Zhang, L.}, \bibinfo{author}{Xu, Q.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Are transformers effective for time series forecasting?}, in: \bibinfo{booktitle}{Proceedings of the AAAI Conference on Artificial Intelligence}, pp. \bibinfo{pages}{11121--11128}.
+
+\end{thebibliography}

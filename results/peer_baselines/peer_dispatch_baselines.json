@@ -1,0 +1,62 @@
+{
+  "Twin-Cities_14v": {
+    "MCLP_Greedy": {
+      "MeanRespMin": 20.983134498132326,
+      "P90RespMin": 44.70079421075352,
+      "Timeout10Pct": 63.42916793527902,
+      "Redeploys": 5849,
+      "SafetyViolations": 0
+    },
+    "BC_Only": {
+      "MeanRespMin": 20.942710427526134,
+      "P90RespMin": 44.752121500635994,
+      "Timeout10Pct": 63.436417148739366,
+      "Redeploys": 8756,
+      "SafetyViolations": 0
+    },
+    "Masked_DQN": {
+      "MeanRespMin": 22.25506446652065,
+      "P90RespMin": 46.88727167179459,
+      "Timeout10Pct": 69.50980818581183,
+      "Redeploys": 10454,
+      "SafetyViolations": 0
+    },
+    "Lagrangian_PPO": {
+      "MeanRespMin": 21.82032759821795,
+      "P90RespMin": 45.944824370101564,
+      "Timeout10Pct": 68.85592913168921,
+      "Redeploys": 0,
+      "SafetyViolations": 0
+    }
+  },
+  "NYC_31Zones_160v": {
+    "MCLP_Greedy": {
+      "MeanRespMin": 41.4099592580782,
+      "P90RespMin": 100.11445196761049,
+      "Timeout10Pct": 72.31235611684002,
+      "Redeploys": 9513,
+      "SafetyViolations": 0
+    },
+    "BC_Only": {
+      "MeanRespMin": 41.945493032643625,
+      "P90RespMin": 100.82218595175651,
+      "Timeout10Pct": 72.91920337572206,
+      "Redeploys": 9116,
+      "SafetyViolations": 0
+    },
+    "Masked_DQN": {
+      "MeanRespMin": 43.12473632482895,
+      "P90RespMin": 102.80791187459836,
+      "Timeout10Pct": 74.59792458605509,
+      "Redeploys": 9815,
+      "SafetyViolations": 0
+    },
+    "Lagrangian_PPO": {
+      "MeanRespMin": 42.66362753140147,
+      "P90RespMin": 102.03017934143425,
+      "Timeout10Pct": 73.66965009210362,
+      "Redeploys": 0,
+      "SafetyViolations": 0
+    }
+  }
+}

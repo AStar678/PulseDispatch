@@ -1,0 +1,212 @@
+{
+  "ablation_160v": {
+    "1_Static_Proportional": {
+      "Events": 1630229,
+      "MeanRespMin": 42.66362753140147,
+      "MedianRespMin": 29.22609303187346,
+      "P90RespMin": 102.03017934143425,
+      "Timeout10Pct": 73.66965009210362,
+      "Timeout15Pct": 66.27645563905439,
+      "Redeploys": 0
+    },
+    "2_Heuristic_DATTA_30m": {
+      "Events": 1630229,
+      "MeanRespMin": 41.43211524726937,
+      "MedianRespMin": 27.66338269819971,
+      "P90RespMin": 100.0753954056534,
+      "Timeout10Pct": 72.29518061572945,
+      "Timeout15Pct": 64.70397717130538,
+      "Redeploys": 9332
+    },
+    "3_PPO_NoMask_NoBC": {
+      "Events": 1630229,
+      "MeanRespMin": 44.2091712296468,
+      "MedianRespMin": 30.99648005812196,
+      "P90RespMin": 104.37498198181856,
+      "Timeout10Pct": 75.73886858840078,
+      "Timeout15Pct": 68.50620372966006,
+      "Redeploys": 10173
+    },
+    "4_PPO_Mask_NoBC": {
+      "Events": 1630229,
+      "MeanRespMin": 43.80365272989423,
+      "MedianRespMin": 30.969412686448777,
+      "P90RespMin": 103.44115837265853,
+      "Timeout10Pct": 75.29537261329543,
+      "Timeout15Pct": 68.13484485921917,
+      "Redeploys": 9708
+    },
+    "5_PPO_BC_NoMask": {
+      "Events": 1630229,
+      "MeanRespMin": 45.50852247990002,
+      "MedianRespMin": 33.53573856165167,
+      "P90RespMin": 105.5101941311499,
+      "Timeout10Pct": 76.28259588070142,
+      "Timeout15Pct": 69.67284964259622,
+      "Redeploys": 7195
+    },
+    "6_MaskablePPO_Full": {
+      "Events": 1630229,
+      "MeanRespMin": 42.454302932895594,
+      "MedianRespMin": 28.89180382480845,
+      "P90RespMin": 101.77242252945433,
+      "Timeout10Pct": 73.51451851242985,
+      "Timeout15Pct": 66.03004853919296,
+      "Redeploys": 1045
+    }
+  },
+  "sensitivity": {
+    "140": {
+      "Reactive_ReturnHome": {
+        "Events": 1630229,
+        "MeanRespMin": 13870.687331603376,
+        "MedianRespMin": 14306.923716047371,
+        "P90RespMin": 26663.204888966728,
+        "Timeout10Pct": 99.99184163697248,
+        "Timeout15Pct": 99.98994006363523,
+        "Redeploys": 0
+      },
+      "Static_Proportional": {
+        "Events": 1630229,
+        "MeanRespMin": 2053.368813343358,
+        "MedianRespMin": 1610.3074039836938,
+        "P90RespMin": 4692.377803081495,
+        "Timeout10Pct": 97.49808155786702,
+        "Timeout15Pct": 96.64286428471091,
+        "Redeploys": 0
+      },
+      "Heuristic_DATTA_30m": {
+        "Events": 1630229,
+        "MeanRespMin": 2082.666453709154,
+        "MedianRespMin": 1630.4962457705115,
+        "P90RespMin": 4739.671276014728,
+        "Timeout10Pct": 97.36908127631149,
+        "Timeout15Pct": 96.46025190326021,
+        "Redeploys": 1074
+      },
+      "MaskablePPO_Full": {
+        "Events": 1630229,
+        "MeanRespMin": 2045.1474585690976,
+        "MedianRespMin": 1586.4899972995627,
+        "P90RespMin": 4671.6810320792365,
+        "Timeout10Pct": 97.44575762055516,
+        "Timeout15Pct": 96.54723354817023,
+        "Redeploys": 1048
+      }
+    },
+    "160": {
+      "Reactive_ReturnHome": {
+        "Events": 1630229,
+        "MeanRespMin": 70.16974633533262,
+        "MedianRespMin": 53.61790920567,
+        "P90RespMin": 157.5106036663812,
+        "Timeout10Pct": 80.96856331227086,
+        "Timeout15Pct": 75.95724281680671,
+        "Redeploys": 0
+      },
+      "Static_Proportional": {
+        "Events": 1630229,
+        "MeanRespMin": 42.66362753140147,
+        "MedianRespMin": 29.22609303187346,
+        "P90RespMin": 102.03017934143425,
+        "Timeout10Pct": 73.66965009210362,
+        "Timeout15Pct": 66.27645563905439,
+        "Redeploys": 0
+      },
+      "Heuristic_DATTA_30m": {
+        "Events": 1630229,
+        "MeanRespMin": 41.43211524726937,
+        "MedianRespMin": 27.66338269819971,
+        "P90RespMin": 100.0753954056534,
+        "Timeout10Pct": 72.29518061572945,
+        "Timeout15Pct": 64.70397717130538,
+        "Redeploys": 9332
+      },
+      "MaskablePPO_Full": {
+        "Events": 1630229,
+        "MeanRespMin": 42.454302932895594,
+        "MedianRespMin": 28.89180382480845,
+        "P90RespMin": 101.77242252945433,
+        "Timeout10Pct": 73.51451851242985,
+        "Timeout15Pct": 66.03004853919296,
+        "Redeploys": 1045
+      }
+    },
+    "180": {
+      "Reactive_ReturnHome": {
+        "Events": 1630229,
+        "MeanRespMin": 24.890357905698114,
+        "MedianRespMin": 14.291623331839219,
+        "P90RespMin": 63.4931091552251,
+        "Timeout10Pct": 57.54492160303859,
+        "Timeout15Pct": 48.52195611782149,
+        "Redeploys": 0
+      },
+      "Static_Proportional": {
+        "Events": 1630229,
+        "MeanRespMin": 15.154754049518564,
+        "MedianRespMin": 9.899999618530273,
+        "P90RespMin": 34.92842491101783,
+        "Timeout10Pct": 49.22480215969659,
+        "Timeout15Pct": 36.328515809742065,
+        "Redeploys": 0
+      },
+      "Heuristic_DATTA_30m": {
+        "Events": 1630229,
+        "MeanRespMin": 14.130614457605958,
+        "MedianRespMin": 8.405616222007666,
+        "P90RespMin": 32.74479362954734,
+        "Timeout10Pct": 45.951212989095396,
+        "Timeout15Pct": 33.08486108393361,
+        "Redeploys": 15141
+      },
+      "MaskablePPO_Full": {
+        "Events": 1630229,
+        "MeanRespMin": 15.5602166135716,
+        "MedianRespMin": 10.188168873661198,
+        "P90RespMin": 35.90661289761774,
+        "Timeout10Pct": 50.35623829535605,
+        "Timeout15Pct": 37.65409644902648,
+        "Redeploys": 13549
+      }
+    },
+    "200": {
+      "Reactive_ReturnHome": {
+        "Events": 1630229,
+        "MeanRespMin": 9.16882613124385,
+        "MedianRespMin": 4.5,
+        "P90RespMin": 19.130246664903822,
+        "Timeout10Pct": 28.72657767712389,
+        "Timeout15Pct": 16.58589069388411,
+        "Redeploys": 0
+      },
+      "Static_Proportional": {
+        "Events": 1630229,
+        "MeanRespMin": 8.095169522613102,
+        "MedianRespMin": 4.5,
+        "P90RespMin": 16.389999389648438,
+        "Timeout10Pct": 27.29125785395794,
+        "Timeout15Pct": 13.01755765601029,
+        "Redeploys": 0
+      },
+      "Heuristic_DATTA_30m": {
+        "Events": 1630229,
+        "MeanRespMin": 7.8583957818270225,
+        "MedianRespMin": 4.5,
+        "P90RespMin": 15.683165432803797,
+        "Timeout10Pct": 23.883454410392652,
+        "Timeout15Pct": 11.35085929645467,
+        "Redeploys": 17454
+      },
+      "MaskablePPO_Full": {
+        "Events": 1630229,
+        "MeanRespMin": 8.292728577797874,
+        "MedianRespMin": 4.5,
+        "P90RespMin": 16.50107219493948,
+        "Timeout10Pct": 27.655623841803823,
+        "Timeout15Pct": 13.398363052062013,
+        "Redeploys": 17460
+      }
+    }
+  }
+}
