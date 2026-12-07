@@ -1,0 +1,54 @@
+This is BibTeX, Version 0.99d (TeX Live 2025/Homebrew)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main_zh.aux
+The style file: plainnat.bst
+Database file #1: references.bib
+Warning--can't use both volume and number fields in fan2023dishts
+Warning--can't use both volume and number fields in guo2019astgcn
+Warning--can't use both volume and number fields in hester2018dqfd
+Warning--can't use both volume and number fields in song2020stsgcn
+Warning--can't use both volume and number fields in vanhasselt2016ddqn
+Warning--can't use both volume and number fields in wang2021gsnet
+Warning--can't use both volume and number fields in zeng2023dlinear
+You've used 38 entries,
+            2773 wiz_defined-function locations,
+            791 strings with 12188 characters,
+and the built_in function-call counts, 23360 in all, are:
+= -- 2008
+> -- 1602
+< -- 30
++ -- 537
+- -- 498
+* -- 2005
+:= -- 3422
+add.period$ -- 114
+call.type$ -- 38
+change.case$ -- 278
+chr.to.int$ -- 37
+cite$ -- 83
+duplicate$ -- 1026
+empty$ -- 1767
+format.name$ -- 540
+if$ -- 4970
+int.to.chr$ -- 2
+int.to.str$ -- 1
+missing$ -- 38
+newline$ -- 198
+num.names$ -- 152
+pop$ -- 603
+preamble$ -- 1
+purify$ -- 240
+quote$ -- 0
+skip$ -- 866
+stack$ -- 0
+substring$ -- 930
+swap$ -- 242
+text.length$ -- 26
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 418
+warning$ -- 7
+while$ -- 181
+width$ -- 0
+write$ -- 500
+(There were 7 warnings)

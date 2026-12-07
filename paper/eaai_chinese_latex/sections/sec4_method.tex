@@ -1,0 +1,259 @@
+%% ============================================================================
+\section{方法论：PulseDispatch 跨城预测与安全调度闭环}
+\label{sec:method}
+
+本节详细阐述 \textbf{PulseDispatch} 的总体架构、三大核心算法模块的内部实现细节、完整伪代码以及四条支撑全篇主线的理论命题与数学证明。如图~\ref{fig:arch} 所示，整个系统构成一个严格因果、端到端协同的闭环流水线：在每个决策周期 $t$，量级解耦的时空计数网络 STCountNet 结合目标城路网邻接矩阵输出基础到达率预测，随即由无反向传播在线校准模块 DA-TTA 依据滞后一步真实到达计数完成跨城量级与突发热点对齐；校准后的未来多步需求场与实时车队状态共同构成状态向量，输入行为克隆暖启动的硬安全掩码（及 $O(2N)$ 分解式）PPO 策略网络，生成绝对满足留守底线的低空驶重部署指令。
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig_architecture.pdf}
+    \caption{PulseDispatch 一体化闭环架构：上游量级解耦 STCountNet 与无反向传播因果校准 DA-TTA 破解跨城迁移失灵，下游硬安全掩码与 $O(2N)$ 分解式安全强化学习实现零违规、低空驶的大都市应急调度。}
+    \label{fig:arch}
+\end{figure*}
+
+\subsection{模块一：量级解耦时空计数网络（STCountNet）}
+\label{subsec:stcountnet}
+
+\subsubsection{设计动机：为何传统时空图模型跨城必崩？}
+传统时空图网络（如 STGCN、Graph WaveNet）在跨城零样本迁移中失效的根本原因在于\textbf{双重强耦合}：（1）\textbf{量级耦合}——网络直接接收原始计数 $x_{t,i}$ 并通过固定偏置和激活函数输出绝对值，当源城旧金山单区均值（4.73 起）直接输入到均值仅 0.69 起的台北时，隐藏层激活严重落入非工作区，产生高达 6.8 倍的系统性高估；（2）\textbf{拓扑耦合}——Graph WaveNet 等模型依赖在源城学习的固定节点嵌入向量 $\mathbf{E}_1, \mathbf{E}_2$ 构造自适应图，一旦换到陌生目标城市，第 $i$ 号节点的语义和地理邻接关系彻底改变，源城节点嵌入直接变成结构噪声。
+
+\subsubsection{逐层网络结构与数学表达}
+为彻底打破上述双重耦合，STCountNet 在输入端、时空主干层与输出锚定层均实施了尺度与拓扑解耦设计：
+
+\paragraph{（1）量级无关的相对强度特征编码。}
+给定历史回望窗口 $\mathbf{X}_t = \mathbf{Y}_{t-L:t-1} \in \mathbb{R}_{\ge 0}^{L\times N}$，首先对每个片区 $i$ 独立计算窗口滚动平均强度（设下界 $\epsilon_s = 0.05$ 防止全零窗口除零）：
+\begin{equation}
+s_{t,i} = \max\!\left(\frac{1}{L}\sum_{\tau=1}^{L} y_{t-\tau,i},\; \epsilon_s\right), \qquad \tilde{x}_{t-\tau,i} = \frac{y_{t-\tau,i}}{s_{t,i}}.
+\label{eq:scale_norm}
+\end{equation}
+显然，$\tilde{x}_{t-\tau,i}$ 是无量纲的相对波动强度（均值为 1 左右），无论源城每 2 小时发生 5 起还是目标城仅发生 0.5 起，其相对早晚高峰波形特征完全对齐。进一步拼接对数压缩特征 $\log(1 + \tilde{x}_{t-\tau,i})$（抑制偶发极大值离群点）以及 4 维日/周三角周期编码 $\boldsymbol{\phi}(\mathbf{c}_{t-\tau}) = [\sin\frac{2\pi\text{slot}}{S_d}, \cos\frac{2\pi\text{slot}}{S_d}, \sin\frac{2\pi\text{dow}}{7}, \cos\frac{2\pi\text{dow}}{7}]^\top$，经共享线性投影层映射至 $d$ 维隐空间：
+\begin{equation}
+\mathbf{H}^{(0)}_{t-\tau,i} = \mathbf{W}_{\text{in}}\left[\tilde{x}_{t-\tau,i},\; \log(1+\tilde{x}_{t-\tau,i}),\; \boldsymbol{\phi}(\mathbf{c}_{t-\tau})^\top\right]^\top + \mathbf{b}_{\text{in}} \in \mathbb{R}^d.
+\label{eq:in_proj}
+\end{equation}
+注意，为了支持零样本跨城泛化，STCountNet 的跨城骨干中刻意\textbf{不绑定特定城市的节点 ID 嵌入}，使全部时空卷积核参数在所有节点间完全共享。
+
+\paragraph{（2）多尺度扩张因果门控时空块（Gated ST-Block）。}
+主干网络堆叠 $B$ 层扩张因果门控时空块（2 小时预测任务 $B=4$，扩张率 $d_l \in \{1, 2, 4, 8\}$，核宽 $k=3$；30 分钟预测任务 $B=5$，扩张率 $d_l \in \{1, 2, 4, 8, 16\}$）。对于第 $l$ 层，首先在时间轴左侧补零 $(k-1)d_l$ 位以保证严格因果性（不泄露未来步），随后通过门控线性单元（Gated TCN）提取时序演化特征，再沿目标城行归一化邻接矩阵 $\mathbf{A}$ 执行空间图扩散并经残差连接与层归一化输出：
+\begin{align}
+\left[\mathbf{U}^{(l)}, \mathbf{V}^{(l)}\right] &= \text{CausalConv1D}_{k, d_l}\!\left(\mathbf{H}^{(l-1)}\right), \\
+\mathbf{H}^{(l)}_{\text{temp}} &= \tanh\!\left(\mathbf{U}^{(l)}\right) \odot \sigma\!\left(\mathbf{V}^{(l)}\right), \\
+\mathbf{H}^{(l)} &= \text{LayerNorm}\!\left(\mathbf{H}^{(l-1)} + \text{Dropout}\!\left(\mathbf{A}\,\mathbf{H}^{(l)}_{\text{temp}}\mathbf{W}_g^{(l)}\right)\right),
+\label{eq:st_block}
+\end{align}
+其中 $\sigma(\cdot)$ 为 Sigmoid 门控函数，$\odot$ 为逐元素哈达玛积。经 4 层扩张卷积后，时间感受野达到 $R = 1 + (k-1)\sum_{l=1}^{4} d_l = 1 + 2\times(1+2+4+8) = 31$ 步（覆盖超过 2.5 天连续演变），在 30 分钟任务中 5 层感受野达 63 步。当模型迁移至目标城市时，仅需将式~\eqref{eq:st_block} 中的 $\mathbf{A}$ 零成本替换为目标城市路网邻接矩阵 $\mathbf{A}^{\text{tgt}}$，无需修改任何网络权重。
+
+\paragraph{（3）多尺度时间聚合与对数空间残差锚定输出头。}
+主干顶层将末步瞬时状态 $\mathbf{H}^{(B)}_{t-1,i}$、近一日平均状态 $\frac{1}{S_d}\sum_{\tau=1}^{S_d}\mathbf{H}^{(B)}_{t-\tau,i}$ 以及全窗口长期状态 $\frac{1}{L}\sum_{\tau=1}^{L}\mathbf{H}^{(B)}_{t-\tau,i}$ 拼接为 $3d$ 维综合表征 $\mathbf{z}_{t,i}$。对于未来第 $h \in \{0,\dots,H-1\}$ 步，将 $\mathbf{z}_{t,i}$ 与未来日历编码 $\boldsymbol{\phi}(\mathbf{c}_{t+h})$ 及相对先验 $\log(1 + \bar{\lambda}^{\text{prior}}_{t+h,i}/s_{t,i})$ 送入两层 MLP（末层权重与偏置均零初始化），输出有界对数残差修正量 $\Delta_{t+h,i} \in [-2.5, 2.5]$：
+\begin{equation}
+\hat{\lambda}^{\text{base}}_{t+h,i} = \exp\!\left(\log\!\left(\bar{\lambda}^{\text{prior}}_{t+h,i} + \epsilon\right) + \Delta_{t+h,i}\right).
+\label{eq:st_out}
+\end{equation}
+零初始化残差头保证了训练初期网络直接从经验先验出发平稳收敛，极大降低了跨种子方差。
+
+\subsection{模块二：严格因果的漂移感知测试时自适应（DA-TTA）}
+\label{subsec:datta}
+
+\subsubsection{曲率预处理泊松在线梯度更新}
+当在源城训练好的 STCountNet 零样本部署至目标城时，基础先验仍处于源城量级，此时骨干输出 $\hat{\boldsymbol{\lambda}}^{\text{base}}_t$ 与目标城真实分布之间存在显著的乘性尺度偏差与区域拓扑差异。DA-TTA 在推理阶段冻结全部骨干权重，仅在测试内存中维护一个轻量的 $N$ 维区域级对数校准向量 $\mathbf{a}_t \in [-B, B]^N$（跨城取 $B=3.0$，同城取 $B=0.8$），初始值 $\mathbf{a}_0 = \mathbf{0}$。
+
+在时刻 $t$，系统严格遵循因果律，仅使用上一时间步已经完整观测到的真实到达计数 $\mathbf{y}_{t-1}$ 与上一时刻基础预测 $\hat{\boldsymbol{\lambda}}^{\text{base}}_{t-1,0}$，构造带 $L_2$ 弹性锚定与目标城图拉普拉斯平滑（$\mathbf{L}^{\text{tgt}} = \mathbf{I} - \mathbf{A}^{\text{tgt}}$）的局部在线泊松目标函数：
+\begin{equation}
+\mathcal{J}_t(\mathbf{a}) = \sum_{i=1}^{N}\left(\hat{\lambda}^{\text{base}}_{t-1,0,i} e^{a_i} - y_{t-1,i}\log\!\left(\hat{\lambda}^{\text{base}}_{t-1,0,i} e^{a_i} + \epsilon\right)\right) + \frac{\mu}{2}\|\mathbf{a}\|_2^2 + \frac{\gamma_s}{2}\mathbf{a}^\top \mathbf{L}^{\text{tgt}} \mathbf{a}.
+\label{eq:datta_obj}
+\end{equation}
+对普通泊松梯度而言，由于其二阶导数（曲率）为 $\hat{\lambda}^{\text{base}}_{t-1,0,i} e^{a_i}$，直接梯度下降在台北（均值 0.69）与旧金山（均值 4.73）上会出现近 7 倍的步长敏感性差异。为此，DA-TTA 对梯度项引入\textbf{对角曲率预处理（Curvature Preconditioning，等价于阻尼对角牛顿步）}：
+\begin{equation}
+g_{t,i} = \frac{\hat{\lambda}^{\text{base}}_{t-1,0,i} e^{a_{t-1,i}} - y_{t-1,i}}{\max\!\left(\hat{\lambda}^{\text{base}}_{t-1,0,i} e^{a_{t-1,i}} + c_0,\; c_0\right)} + \mu a_{t-1,i} + \gamma_s \left(\mathbf{L}^{\text{tgt}}\mathbf{a}_{t-1}\right)_i,
+\label{eq:datta_grad}
+\end{equation}
+其中阻尼常数 $c_0 = 0.5$。式~\eqref{eq:datta_grad} 使得无论目标城市每步到达计数是 0.2 起还是 20 起，相对梯度量级始终稳定在 $[-2.5, 2.5]$ 区间内，实现免调参的跨城步长不变性；同时，图拉普拉斯平滑项 $\gamma_s \mathbf{L}^{\text{tgt}}\mathbf{a}_{t-1}$ 允许稀疏片区向空间邻接片区借用统计强度，有效防止单个低频片区因偶发 0 计数或突发异常点而剧烈震荡。随后执行投影梯度更新：
+\begin{equation}
+\mathbf{a}_t = \Pi_{[-B,B]}\!\left(\mathbf{a}_{t-1} - \eta \cdot \text{clip}(\mathbf{g}_t, -2.5, 2.5)\right).
+\label{eq:datta_upd}
+\end{equation}
+
+\subsubsection{严格因果目标城周期槽位在线融合}
+考虑到不同城市的通勤作息与周末规律存在结构差异，DA-TTA 在上线运行的同时维护目标城严格因果的“星期 $\times$ 时段”累加统计表（$S_{\text{week}} = 7 S_d$ 个槽位）：每当过去步 $t-1$ 的真实观测 $\mathbf{y}_{t-1}$ 到达后，更新对应槽位 $q = (t-1) \bmod S_{\text{week}}$ 的累计和 $\mathbf{S}_q \leftarrow \mathbf{S}_q + \mathbf{y}_{t-1}$ 与观测次数 $n_q \leftarrow n_q + 1$。在当前步 $t$ 预测槽位 $q_t = t \bmod S_{\text{week}}$ 时，若该槽位已被观测至少 2 周（$n_{q_t} \ge 2$），则按平滑增长的置信权重 $w_t = \min\!\left(0.55,\; \frac{n_{q_t}}{n_{q_t}+4}\right)$ 将在线校准后的骨干预测与目标城因果槽位均值融合：
+\begin{equation}
+\hat{\boldsymbol{\lambda}}^{\text{DA}}_{t,h} = (1 - w_t)\left(\hat{\boldsymbol{\lambda}}^{\text{base}}_{t,h} \odot e^{\mathbf{a}_t}\right) + w_t \cdot \frac{\mathbf{S}_{q_{t+h}}}{n_{q_{t+h}}}.
+\label{eq:datta_blend}
+\end{equation}
+上线前两周（$n_{q_t} < 2$）完全由 $\hat{\boldsymbol{\lambda}}^{\text{base}}_{t,h} \odot e^{\mathbf{a}_t}$ 主导，数个时间步内即可迅速消除跨城量级鸿沟；随着运行周数增加，式~\eqref{eq:datta_blend} 自动吸收目标城特有的周内周期指纹，整个过程零梯度反传、单步耗时不足 0.01 毫秒。算法~1 总结了上述完整流程。
+
+\begin{table}[H]
+\centering
+\caption*{{\textbf{算法 1}\quad STCountNet + DA-TTA 跨城零样本在线自适应预测流程}}
+\begin{tabular}{p{0.94\textwidth}}
+\toprule
+\textbf{输入：} 在源城训练并冻结的 STCountNet 参数 $\Theta^*$；目标城路网邻接矩阵 $\mathbf{A}^{\text{tgt}}$；测试流实时历史窗口 $\mathbf{Y}_{t-L:t-1}$ 与延迟到达真值 $\mathbf{y}_{t-1}$；超参数 $\eta, \mu, \gamma_s, c_0, B$。\\
+\textbf{输出：} 每一测试步 $t = 0, 1, \dots, T-1$ 的在线校准预测到达率 $\hat{\boldsymbol{\lambda}}^{\text{DA}}_{t:t+H-1}$。\\
+\midrule
+1:\quad 初始化对数增益 $\mathbf{a}_0 \leftarrow \mathbf{0} \in \mathbb{R}^N$，目标城图拉普拉斯矩阵 $\mathbf{L}^{\text{tgt}} \leftarrow \mathbf{I} - \mathbf{A}^{\text{tgt}}$；\\
+2:\quad 初始化目标城因果周期槽位表 $\mathbf{S}_q \leftarrow \mathbf{0},\; n_q \leftarrow 0\;\;(\forall q \in \{0,\dots,7S_d-1\})$；\\
+3:\quad \textbf{for} $t = 0, 1, \dots, T-1$ \textbf{do}\\
+4:\quad \quad \textbf{if} $t \ge 1$ \textbf{then} \quad\textcolor{gray}{// 严格因果：仅使用上一时刻已经发生的真实观测 $\mathbf{y}_{t-1}$}\\
+5:\quad \quad \quad 按式~\eqref{eq:datta_grad} 计算曲率预处理泊松与图拉普拉斯正则梯度 $\mathbf{g}_t$；\\
+6:\quad \quad \quad 按式~\eqref{eq:datta_upd} 更新并截断对数校准增益 $\mathbf{a}_t \leftarrow \Pi_{[-B,B]}(\mathbf{a}_{t-1} - \eta\,\text{clip}(\mathbf{g}_t))$；\\
+7:\quad \quad \quad 更新因果槽位统计：$q \leftarrow (t-1)\bmod 7S_d,\; \mathbf{S}_q \leftarrow \mathbf{S}_q + \mathbf{y}_{t-1},\; n_q \leftarrow n_q + 1$；\\
+8:\quad \quad \textbf{end if}\\
+9:\quad \quad 按式~\eqref{eq:scale_norm}--\eqref{eq:st_out}，在目标城邻接矩阵 $\mathbf{A}^{\text{tgt}}$ 上执行冻结骨干前向推理，得 $\hat{\boldsymbol{\lambda}}^{\text{base}}_t$；\\
+10:\quad \quad 计算在线量级对齐预测 $\hat{\boldsymbol{\lambda}}^{\text{cal}}_t \leftarrow \hat{\boldsymbol{\lambda}}^{\text{base}}_t \odot \exp(\mathbf{a}_t)$；\\
+11:\quad \quad 若当前槽位 $n_{q_t} \ge 2$，按式~\eqref{eq:datta_blend} 融合目标城因果槽位均值，否则输出 $\hat{\boldsymbol{\lambda}}^{\text{DA}}_t \leftarrow \hat{\boldsymbol{\lambda}}^{\text{cal}}_t$；\\
+12:\quad \textbf{end for}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{模块三：暖启动硬安全掩码与 $O(2N)$ 分解式安全 PPO}
+\label{subsec:mppo}
+
+\subsubsection{两阶段安全训练范式：为何必须结合 BC 暖启动与硬安全掩码？}
+在下游应急车辆重部署中，常规深度强化学习面临严峻的“冷启动安全—探索死锁”：若直接从随机初始化的策略网络开始探索，在 57 维乃至纽约 931 维离散动作空间中，绝大多数随机跨区调车都会导致车辆长时间在途不可用、响应延迟急剧上升，策略网络在遭遇大量负回报后很快便退化为保守僵死状态（全部输出 No-op）；反之，若去掉硬安全掩码改用拉格朗日软惩罚，一旦探索期出现少量防区抽空违规，对偶乘子迅速飙升，同样将策略压死在零调车退化解。
+
+为此，PulseDispatch 设计了\textbf{“安全专家行为克隆（BC）暖启动 $\to$ 硬安全掩码截断 PPO 微调”}两阶段训练范式：
+
+\paragraph{阶段一：受安全掩码保护的专家行为克隆暖启动。}
+首先在训练年份（2023 年）仿真环境中运行受硬性留守掩码（$\text{idle}_t(u)\ge 2$）保护的领域需求—运力比启发式专家，收集全套安全示范轨迹 $\mathcal{D}_{\text{BC}} = \{(s_t, \mathcal{M}_t, a_t^{\text{exp}}, G_t)\}$，其中 $G_t = \sum_{k\ge t}\gamma^{k-t}r_k$ 为蒙特卡洛折扣回报。对策略—价值网络 $(\pi_\theta, V_\phi)$ 联合最小化掩码交叉熵损失与价值回归损失：
+\begin{equation}
+\mathcal{L}_{\text{BC}}(\theta, \phi) = \mathbb{E}_{(s,\mathcal{M},a^{\text{exp}},G)\sim\mathcal{D}_{\text{BC}}}\Big[-\log \pi_\theta^{\text{mask}}(a^{\text{exp}}\mid s, \mathcal{M}) + c_v^{\text{bc}}\big(V_\phi(s) - G\big)^2\Big],
+\label{eq:bc_loss}
+\end{equation}
+其中掩码策略在输出层强制将所有非法动作对应的未归一化 logits 置为极大负值（$-10^9$）：
+\begin{equation}
+\tilde{\ell}_\theta(a\mid s) = \begin{cases}
+\ell_\theta(a\mid s), & \mathcal{M}(a) = 1, \\
+-10^9, & \mathcal{M}(a) = 0,
+\end{cases}
+\qquad
+\pi_\theta^{\text{mask}}(a\mid s, \mathcal{M}) = \frac{\exp(\tilde{\ell}_\theta(a\mid s))}{\sum_{a'\in\mathcal{A}}\exp(\tilde{\ell}_\theta(a'\mid s))}.
+\label{eq:masked_softmax}
+\end{equation}
+经 18--20 轮 BC 暖启动后，策略网络直接站在合法、合理的高起点上，价值网络 $V_\phi$ 也获得了准确基线估计。
+
+\paragraph{阶段二：硬安全掩码截断 PPO 帕累托微调。}
+在此基础上，利用广义优势估计（GAE，$\lambda_{\text{GAE}} = 0.95$）在真实事件流中开展截断近端策略优化（PPO，$\epsilon_{\text{clip}} = 0.15$）：
+\begin{align}
+\mathcal{L}_{\text{PPO}}(\theta, \phi) &= -\mathbb{E}_t\!\left[\min\!\left(\rho_t(\theta)\hat{A}_t,\; \text{clip}\!\left(\rho_t(\theta), 1-\epsilon_{\text{clip}}, 1+\epsilon_{\text{clip}}\right)\hat{A}_t\right)\right] \nonumber \\
+&\quad + 0.5\,\mathbb{E}_t\!\left[\big(V_\phi(s_t) - \hat{R}_t\big)^2\right] - c_{\text{ent}}\mathbb{E}_t\!\left[\mathcal{H}\!\left(\pi_\theta^{\text{mask}}(\cdot\mid s_t)\right)\right],
+\label{eq:ppo_loss}
+\end{align}
+其中重要性采样比 $\rho_t(\theta) = \frac{\pi_\theta^{\text{mask}}(a_t\mid s_t, \mathcal{M}_t)}{\pi_{\theta_{\text{old}}}^{\text{mask}}(a_t\mid s_t, \mathcal{M}_t)}$。由于式~\eqref{eq:reward} 中显式引入了空驶惩罚 $\beta$，阶段二 PPO 微调会自动修剪掉专家启发式中“收益极微却空驶昂贵”的冗余调车，仅在真正能够显著缩短高峰排队或预防超时违约的关键时刻果断出手，从而实现空驶削减 75.5\%--89.0\% 的帕累托跃升。
+
+\subsubsection{面向大都市 31 区的 $O(2N)$ 自回归动作分解策略（Factored-MaskablePPO）}
+当城市分区从 8 区扩展至纽约官方 31 区时，扁平策略网络需要为 $|\mathcal{A}| = 931$ 个独立动作维护 931 组独立权重向量，在有限训练回合内极易因探索稀释而难以超越启发式规则。为此，本文进一步提出节点共享的 \textbf{Factored $O(2N)$ MaskablePPO}，将单步跨区调车自然分解为三个条件化的轻量子决策（输出维度由 931 骤降至 $2\times 31 + 1 = 63$，压缩 \textbf{93.2\%}）：
+
+\begin{enumerate}
+    \item \textbf{共享节点编码器与全局池化：} 每个片区 $i$ 的 8 维节点特征（在式~\eqref{eq:node_feat} 基础上补充局部供需压力比 $\bar{\lambda}^{\text{DA}}_{t,i}/(\text{idle}_t(i)+0.5)$ 与冗余指示 $\mathbb{I}(\text{idle}_t(i)\ge 2)$）经共享两层 MLP 编码为节点表征 $\mathbf{h}_i \in \mathbb{R}^{d_h}$，均值池化并与全局特征拼接得全城上下文 $\mathbf{h}_g \in \mathbb{R}^{d_h}$。
+    \item \textbf{决策头 1 — 调车门控头（Move Gate，2 维）：} 基于 $\mathbf{h}_g$ 输出是否主动调车的伯努利分布 $p_{\text{gate}}(m\mid s_t)$（$m\in\{0,1\}$）。若当前全城没有任何片区满足 $\text{idle}_t(u)\ge 2$，则强制掩蔽 $m=1$（即强制原位待命）。
+    \item \textbf{决策头 2 — 硬安全掩码调出头（Source Head，$N$ 维）：} 当 $m=1$ 时，对每个片区 $u$ 基于 $[\mathbf{h}_u, \mathbf{h}_g]$ 打分，并在合法调出集合 $\mathcal{U}_{\text{valid}} = \{u : \text{idle}_t(u) \ge 2\}$ 上施加硬掩码，得到调出区分布 $p_{\text{src}}^{\text{mask}}(u\mid s_t)$。
+    \item \textbf{决策头 3 — 距离感知调入指针头（Target Pointer Head，$N$ 维）：} 一旦选定调出区 $u$，对所有候选调入区 $v \neq u$，将其表征 $\mathbf{h}_v$、调出区表征 $\mathbf{h}_u$、全局上下文 $\mathbf{h}_g$ 以及\textbf{成对归一化跨区行程时间 $D_{uv}/30$} 拼接打分，屏蔽 $v=u$ 后输出调入区分布 $p_{\text{dst}}^{\text{mask}}(v\mid s_t, u)$。
+\end{enumerate}
+
+该分解策略的联合对数似然与策略熵均具有精确闭式表达，可直接无缝代入式~\eqref{eq:ppo_loss} 进行端到端 PPO 更新：
+\begin{equation}
+\log \pi_\theta^{\text{fac}}(m, u, v \mid s_t) = \log p_{\text{gate}}(m\mid s_t) + m\Big(\log p_{\text{src}}^{\text{mask}}(u\mid s_t) + \log p_{\text{dst}}^{\text{mask}}(v\mid s_t, u)\Big).
+\label{eq:fac_logp}
+\end{equation}
+算法~2 给出了完整的训练与在线执行流程。
+
+\begin{table}[H]
+\centering
+\caption*{{\textbf{算法 2}\quad 两阶段硬安全掩码与 $O(2N)$ 分解式 PPO 训练及在线调度流程}}
+\begin{tabular}{p{0.94\textwidth}}
+\toprule
+\textbf{输入：} 训练年（2023 年）校准预测流与真实到达流；硬留守阈值 $I_{\min}=2$；空驶惩罚 $\beta$；PPO 回合数 $E$。\\
+\textbf{输出：} 训练完成的安全策略网络 $\pi_{\theta^*}^{\text{mask}}$（扁平版或 $O(2N)$ 分解版）。\\
+\midrule
+1:\quad \textcolor{gray}{// 阶段一：安全专家示范行为克隆（BC）暖启动}\\
+2:\quad 在训练年环境中运行受 $\text{idle}_t(u)\ge 2$ 保护的启发式专家，收集安全示范数据集 $\mathcal{D}_{\text{BC}}$；\\
+3:\quad 在 $\mathcal{D}_{\text{BC}}$ 上执行 18--20 轮小批量梯度下降，最小化式~\eqref{eq:bc_loss}，完成 $(\theta, \phi)$ 暖启动；\\
+4:\quad \textcolor{gray}{// 阶段二：硬安全掩码截断 PPO 微调}\\
+5:\quad \textbf{for} $\text{ep} = 1, 2, \dots, E$ \textbf{do}\\
+6:\quad \quad 重置仿真车队状态，初始化轨迹缓存 $\mathcal{B} \leftarrow \emptyset$；\\
+7:\quad \quad \textbf{for} 决策步 $t = 0, 1, \dots, T_{\text{tr}}-1$ \textbf{do}\\
+8:\quad \quad \quad 构造状态 $s_t$ 与硬安全掩码 $\mathcal{M}_t$（满足 $\text{idle}_t(u)\ge 2$）；\\
+9:\quad \quad \quad 按式~\eqref{eq:masked_softmax} 或式~\eqref{eq:fac_logp} 采样合法动作 $a_t \sim \pi_\theta^{\text{mask}}(\cdot\mid s_t, \mathcal{M}_t)$；\\
+10:\quad \quad \quad 调用 C 语言精确派单内核推进 30 分钟连续时间事件流，按式~\eqref{eq:reward} 计算 $r_t$；\\
+11:\quad \quad \quad 将 $(s_t, \mathcal{M}_t, a_t, \log\pi_{\theta_{\text{old}}}(a_t), r_t, V_\phi(s_t))$ 存入 $\mathcal{B}$；\\
+12:\quad \quad \quad 当 $|\mathcal{B}| \ge 2190$ 或回合结束时，计算 GAE 优势 $\hat{A}_t$，执行 4 轮式~\eqref{eq:ppo_loss} PPO 更新并清空 $\mathcal{B}$；\\
+13:\quad \quad \textbf{end for}\\
+14:\quad \quad 若本回合确定性评估响应指标创优，保存最优安全策略权重 $\theta^* \leftarrow \theta$；\\
+15:\quad \textbf{end for}\\
+16:\quad \textcolor{gray}{// 2024 年盲测与实时部署：} 冻结 $\theta^*$，每步按 $a_t = \arg\max_{a:\mathcal{M}_t(a)=1}\pi_{\theta^*}^{\text{mask}}(a\mid s_t)$ 确定性输出零违规指令。\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{理论分析与严格数学证明}
+\label{sec:theory}
+
+为从数学机理上解释本文设计的必然性与实验中的核心现象，本节建立四条关键命题并给出完整证明。
+
+\medskip
+\noindent\textbf{命题 1（DA-TTA 的强凸性与跨城/突发漂移追踪误差上界）。}
+设目标城对称化图拉普拉斯矩阵 $\mathbf{L}_{\text{sym}} = \frac{1}{2}\left(\mathbf{L}^{\text{tgt}} + (\mathbf{L}^{\text{tgt}})^\top\right) \succeq \mathbf{0}$，弹性锚定系数 $\mu > 0$，空间平滑系数 $\gamma_s \ge 0$，截断区间为紧凑凸集 $\mathcal{C} = [-B, B]^N$。则在任意时刻 $t$：
+\begin{enumerate}
+    \item[(1)] 单步在线目标 $\mathcal{J}_t(\mathbf{a})$ 在 $\mathcal{C}$ 上是 $\mu$-强凸且 $L_{\max}$-光滑的，存在唯一全局最优点 $\mathbf{a}_t^* \in \mathcal{C}$，其中 $L_{\max} = \max_i(\hat{\lambda}^{\text{base}}_{t-1,0,i} e^B) + \mu + \gamma_s \lambda_{\max}(\mathbf{L}_{\text{sym}})$；
+    \item[(2)] 若步长满足 $0 < \eta < 2/L_{\max}$，则单步投影梯度更新以严格压缩因子 $\kappa = \max(|1 - \eta\mu|, |1 - \eta L_{\max}|) < 1$ 收缩；当真实最优漂移满足相邻步进有界 $\|\mathbf{a}_t^* - \mathbf{a}_{t-1}^*\|_2 \le \delta_{\max}$ 时，长期追踪误差满足一致上界：
+    \begin{equation}
+    \limsup_{t\to\infty}\|\mathbf{a}_t - \mathbf{a}_t^*\|_2 \le \frac{\kappa}{1 - \kappa}\,\delta_{\max}.
+    \label{eq:prop1_bound}
+    \end{equation}
+\end{enumerate}
+
+\noindent\textbf{证明：}
+（1）计算式~\eqref{eq:datta_obj} 关于 $\mathbf{a}$ 的二阶海森矩阵：
+\begin{equation}
+\nabla^2 \mathcal{J}_t(\mathbf{a}) = \text{diag}\!\left(\hat{\boldsymbol{\lambda}}^{\text{base}}_{t-1,0} \odot e^{\mathbf{a}}\right) + \mu\mathbf{I} + \gamma_s \mathbf{L}_{\text{sym}}.
+\end{equation}
+由于 $\hat{\lambda}^{\text{base}}_{t-1,0,i} > 0$ 且 $e^{a_i} > 0$，对角阵 $\text{diag}(\hat{\boldsymbol{\lambda}}^{\text{base}}_{t-1,0} \odot e^{\mathbf{a}}) \succ \mathbf{0}$；又因 $\mathbf{L}_{\text{sym}} \succeq \mathbf{0}$，对任意非零向量 $\mathbf{v}\in\mathbb{R}^N$ 恒有：
+\begin{equation}
+\mu\|\mathbf{v}\|_2^2 \;\le\; \mathbf{v}^\top \nabla^2\mathcal{J}_t(\mathbf{a}) \mathbf{v} \;\le\; \left(\max_i \hat{\lambda}^{\text{base}}_{t-1,0,i} e^B + \mu + \gamma_s\lambda_{\max}(\mathbf{L}_{\text{sym}})\right)\|\mathbf{v}\|_2^2 = L_{\max}\|\mathbf{v}\|_2^2.
+\end{equation}
+故 $\mathcal{J}_t(\mathbf{a})$ 在紧凑凸集 $\mathcal{C}$ 上严格 $\mu$-强凸且 $L_{\max}$-光滑，从而存在唯一全局极小点 $\mathbf{a}_t^*$。
+
+（2）由凸集投影算子 $\Pi_{\mathcal{C}}$ 的非扩张性及最优点一阶最优性条件 $\mathbf{a}_t^* = \Pi_{\mathcal{C}}(\mathbf{a}_t^* - \eta\nabla\mathcal{J}_t(\mathbf{a}_t^*))$，结合强凸光滑函数的均值定理可得：
+\begin{align}
+\|\mathbf{a}_t - \mathbf{a}_t^*\|_2 &= \left\|\Pi_{\mathcal{C}}(\mathbf{a}_{t-1} - \eta\nabla\mathcal{J}_t(\mathbf{a}_{t-1})) - \Pi_{\mathcal{C}}(\mathbf{a}_t^* - \eta\nabla\mathcal{J}_t(\mathbf{a}_t^*))\right\|_2 \nonumber\\
+&\le \left\|(\mathbf{I} - \eta\nabla^2\mathcal{J}_t(\boldsymbol{\xi}))(\mathbf{a}_{t-1} - \mathbf{a}_t^*)\right\|_2 \le \kappa\,\|\mathbf{a}_{t-1} - \mathbf{a}_t^*\|_2,
+\end{align}
+其中 $\boldsymbol{\xi}$ 位于 $\mathbf{a}_{t-1}$ 与 $\mathbf{a}_t^*$ 的连线上，且当 $0<\eta<2/L_{\max}$ 时，$\kappa = \max(|1-\eta\mu|,|1-\eta L_{\max}|) < 1$。再由三角不等式：
+\begin{equation}
+\|\mathbf{a}_t - \mathbf{a}_t^*\|_2 \le \kappa\|\mathbf{a}_{t-1} - \mathbf{a}_{t-1}^*\|_2 + \kappa\|\mathbf{a}_{t-1}^* - \mathbf{a}_t^*\|_2 \le \kappa\|\mathbf{a}_{t-1} - \mathbf{a}_{t-1}^*\|_2 + \kappa\delta_{\max}.
+\end{equation}
+对该递推不等式展开并令 $t\to\infty$，即得 $\limsup_{t\to\infty}\|\mathbf{a}_t - \mathbf{a}_t^*\|_2 \le \sum_{j=1}^{\infty}\kappa^j\delta_{\max} = \frac{\kappa}{1-\kappa}\delta_{\max}$。式~\eqref{eq:datta_grad} 中的对角曲率预处理进一步将不同城市间的条件数 $L_{\max}/\mu$ 归一化至同一量级，从而在 7 倍跨城量级差与 4.5 倍突发热点涌浪下均保持一致的快速收敛特性。$\square$
+
+\medskip
+\noindent\textbf{命题 2（高频空驶引发“越调越慢”过载悖论的排队论条件）。}
+考虑拥有 $M$ 辆救护车的城市应急系统，全城呼救到达率为 $\Lambda$，单次急救平均服务时长为 $T_{\text{svc}}$，名义系统负荷率为 $\rho = \Lambda T_{\text{svc}}/M$。若某调度策略以平均速率 $r_{\text{move}}$ 主动跨区调车，且每次跨区调车导致车辆在途不可用平均时长为 $\bar{\tau}_{\text{reloc}} = \alpha_{\text{reloc}}\bar{D}$，则系统有效负荷率上升为：
+\begin{equation}
+\rho_{\text{eff}}(r_{\text{move}}) = \rho + \frac{r_{\text{move}}\,\bar{\tau}_{\text{reloc}}}{M}.
+\end{equation}
+在重负荷临界区（$\rho_{\text{eff}} \to 1^-$），主动调车带来的边际排队等待恶化速率呈二次发散，必然超过有界的空间距离缩短收益，从而存在临界负荷阈值 $\rho_c < 1$，当 $\rho > \rho_c$ 时，高频调车策略的平均响应时间严格劣于零调车的静态布防。
+
+\noindent\textbf{证明：}
+由多服务台排队系统（M/M/M 近似）重负荷极限定理，平均排队等待时间满足 $W_q(\rho_{\text{eff}}) = \Theta\!\left(\frac{T_{\text{svc}}}{M(1 - \rho_{\text{eff}})}\right)$。将其对调车速率 $r_{\text{move}}$ 求偏导得：
+\begin{equation}
+\frac{\partial W_q}{\partial r_{\text{move}}} = \frac{\partial W_q}{\partial \rho_{\text{eff}}}\cdot\frac{\partial \rho_{\text{eff}}}{\partial r_{\text{move}}} = \Theta\!\left(\frac{T_{\text{svc}}\,\bar{\tau}_{\text{reloc}}}{M^2\,(1 - \rho_{\text{eff}})^2}\right).
+\end{equation}
+另一方面，跨区重部署所能带来的最大空间行驶时间缩短量受限于城市最大直径行程时间 $D_{\max}$，即单位调车带来的边际行程收益满足 $\left|\frac{\partial \overline{D}_{\text{resp}}}{\partial r_{\text{move}}}\right| \le C_0 D_{\max} < \infty$。随着 $\rho_{\text{eff}} \to 1^-$，边际排队代价按 $(1-\rho_{\text{eff}})^{-2}$ 发散至 $+\infty$，必然存在 $\rho_c \in (0,1)$ 使得对任意 $\rho > \rho_c$ 有 $\frac{\partial (\overline{D}_{\text{resp}} + W_q)}{\partial r_{\text{move}}} > 0$。这从理论上精准解释了表~\ref{tab:sens_all} 中纽约 140 辆车极端过载下，高频调车的启发式（2,082.67 min）反而比静态布防（2,053.37 min）恶化 29.3 分钟的现象，以及多车高频挪动（$K=3$）在 14 车下反而劣于克制单车调度的物理根源。$\square$
+
+\medskip
+\noindent\textbf{命题 3（硬性安全掩码的零违规不变性与软约束拉格朗日策略坍缩机理）。}
+\begin{enumerate}
+    \item[(1)] 若初始车队分布满足 $\forall u \in \{1,\dots,N\},\; \text{idle}_0(u) \ge 1$，且任意时刻 $t$ 的重部署动作均采样自硬掩码策略 $\pi_\theta^{\text{mask}}(\cdot\mid s_t, \mathcal{M}_t)$（式~\eqref{eq:mask}），则重部署动作本身引发本地防务真空的概率恒为零：
+    \begin{equation}
+    \mathbb{P}\!\left(\text{idle}_{t^+}(u) = 0 \;\middle|\; \text{idle}_t(u) \ge 1,\; a_t \sim \pi_\theta^{\text{mask}}\right) = 0, \qquad \forall t \ge 0,\; \forall u.
+    \end{equation}
+    \item[(2)] 反之，对软约束拉格朗日安全强化学习（RCPO / Lagrangian-PPO），其原—对偶优化目标为 $\max_\theta \min_{\lambda_{\text{lag}}\ge 0} \mathbb{E}[\sum_t \gamma^t (r_t - \lambda_{\text{lag}} c_t)] + \lambda_{\text{lag}} d$。当探索初期的违规率超过容忍阈值 $d$（例如 $d=0.005$）时，对偶乘子单调抬升直至满足 $\lambda_{\text{lag}} p_{\text{viol}}(a) > \Delta Q(s, a)$（对所有非零调车动作 $a \neq 0$），此时原问题的最优策略严格退化为全不动作 $a_t \equiv 0$。
+\end{enumerate}
+
+\noindent\textbf{证明：}
+（1）对任意区域 $u$，若 $\text{idle}_t(u) = 1$，由式~\eqref{eq:mask} 知所有以 $u$ 为调出区的动作 $(u, v)$ 均满足 $\mathcal{M}_t(u, v) = 0$，经式~\eqref{eq:masked_softmax} 映射后其采样概率 $\pi_\theta^{\text{mask}}(u,v\mid s_t) = \frac{e^{-10^9}}{\sum e^{\tilde{\ell}}} = 0$（机器精度下严格为零），故调出后 $\text{idle}_{t^+}(u) = \text{idle}_t(u) = 1 \ge 1$；若 $\text{idle}_t(u) \ge 2$，即使发生一次调出，$\text{idle}_{t^+}(u) = \text{idle}_t(u) - 1 \ge 1$。综上，重部署动作绝不会使任何非空片区降为 0 辆待命车。
+
+（2）在原—对偶更新中，对偶乘子按 $\lambda_{\text{lag}}^{(k+1)} = \Pi_{[0,\lambda_{\max}]}(\lambda_{\text{lag}}^{(k)} + \alpha_\lambda(\hat{C}_k - d))$ 迭代。在 57 维至 931 维动作空间中，允许 $\text{idle}_t(u)=1$ 调出的软约束策略在探索期极易产生大量违规（$\hat{C}_k \gg d$），推动 $\lambda_{\text{lag}}$ 快速升至上界；一旦任意主动调车动作的期望惩罚 $\lambda_{\text{lag}}\mathbb{P}(c_t=1\mid s,a)$ 超过单次跨区调车的净响应时间收益 $\Delta Q(s,a)$，而静止动作 $a=0$ 的违规代价恒为 0，由 KKT 最优性条件立即得出全局最优动作锁定为 $a^* \equiv 0$。该证明完美解释了表~\ref{tab:dispatch_peer} 中 Lagrangian-PPO 在双北与纽约双双坍缩至 0 次调车的实测结果。$\square$
+
+\medskip
+\noindent\textbf{命题 4（$O(2N)$ 分解式安全掩码策略的参数与探索复杂度压缩）。}
+设共享节点隐层维度为 $d_h$，城市分区数为 $N$。相比扁平策略在输出头需要估计 $P_{\text{flat}} = (d_h + 1)(N^2 - N + 1) = \Theta(d_h N^2)$ 个独立动作参数，本文的节点共享 $O(2N)$ 分解策略仅需 $P_{\text{fac}} = \Theta(d_h)$ 个与 $N$ 无关的共享指针头参数，且单步离散输出维度从 $N(N-1)+1$ 压缩至 $2N+1$。在纽约 $N=31$ 官方分区下，输出维度由 931 压缩至 63（压缩比 \textbf{14.8 倍}，降低 \textbf{93.2\%}），且调入指针头显式编码成对行程时间 $D_{uv}$，使策略能够在未充分采样的 $(u,v)$ 组合间共享梯度信息，从而将有限回合内的探索方差从 $O(N^2)$ 降至 $O(N)$。$\square$

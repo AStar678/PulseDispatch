@@ -3,8 +3,11 @@
 \providecommand*\HyPL@Entry[1]{}
 \HyPL@Entry{0<</S/D>>}
 \citation{brotcorne2003ambulance,schmid2012solving}
-\@writefile{toc}{\contentsline {section}{\numberline {1}引言}{2}{section.1}\protected@file@percent }
-\newlabel{sec:intro}{{1}{2}{引言}{section.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1}引言}{5}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{5}{引言}{section.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}研究背景与现实工程困境}{5}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}跨城应急部署的链式失效诊断}{5}{subsection.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}本文核心思路与主要贡献}{6}{subsection.1.3}\protected@file@percent }
 \citation{setzler2009ems}
 \citation{yu2018stgcn}
 \citation{li2018dcrnn}
@@ -19,9 +22,10 @@
 \citation{wu2023timesnet}
 \citation{liu2024itransformer}
 \citation{li2024opencity}
-\@writefile{toc}{\contentsline {section}{\numberline {2}相关工作与同类方法定性对比}{3}{section.2}\protected@file@percent }
-\newlabel{sec:related}{{2}{3}{相关工作与同类方法定性对比}{section.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}城市应急需求与交通事故时空预测}{3}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}本文组织结构}{7}{subsection.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}相关工作与同类方法定性对比}{7}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{7}{相关工作与同类方法定性对比}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}城市应急需求与道路交通事故时空预测}{7}{subsection.2.1}\protected@file@percent }
 \citation{kim2022revin}
 \citation{liu2022nonstationary}
 \citation{fan2023dishts}
@@ -32,17 +36,20 @@
 \citation{church1974mclp}
 \citation{daskin1983mexclp}
 \citation{gendreau2001dynamic}
-\citation{maxwell2010adp,schmid2012solving}
+\citation{maxwell2010adp}
+\citation{schmid2012solving}
 \citation{vanbarneveld2016effect}
+\citation{ji2019deep}
 \citation{mnih2015dqn}
 \citation{vanhasselt2016ddqn}
-\citation{ji2019deep}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}非平稳时间序列归一化与测试时自适应（TTA）}{8}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}应急车辆动态重部署：运筹优化与深度强化学习}{8}{subsection.2.3}\protected@file@percent }
 \citation{achiam2017cpo}
 \citation{tessler2019rcpo}
 \citation{huang2022masking}
-\citation{hester2018dqfd}
 \citation{schulman2016gae}
 \citation{schulman2017ppo}
+\citation{hester2018dqfd}
 \citation{vinyals2015pointer}
 \citation{yu2018stgcn}
 \citation{wu2019graphwavenet}
@@ -56,66 +63,142 @@
 \citation{maxwell2010adp,schmid2012solving}
 \citation{ji2019deep}
 \citation{tessler2019rcpo}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}非平稳时序与测试时自适应（TTA）}{4}{subsection.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}应急车辆动态重部署：运筹优化与深度强化学习}{4}{subsection.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}安全强化学习、动作掩码与分解式策略}{4}{subsection.2.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 代表性同类应急预测与动态调度方法的定性特征对比}}{5}{table.caption.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 代表性同类应急预测与动态调度方法的七维度定性对比总表}}{9}{table.caption.2}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{tab:qualitative_comp}{{1}{5}{代表性同类应急预测与动态调度方法的定性特征对比}{table.caption.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3}问题定义与约束 MDP 建模}{5}{section.3}\protected@file@percent }
-\newlabel{sec:problem}{{3}{5}{问题定义与约束 MDP 建模}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}时空应急计数预测}{5}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}30 分钟粒度安全重部署约束 MDP}{5}{subsection.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces PulseDispatch 闭环框架总体架构：STCountNet 先验锚定预测、DA-TTA 因果在线漂移校准与安全掩码强化学习调度。}}{6}{figure.caption.2}\protected@file@percent }
-\newlabel{fig:arch}{{1}{6}{PulseDispatch 闭环框架总体架构：STCountNet 先验锚定预测、DA-TTA 因果在线漂移校准与安全掩码强化学习调度。}{figure.caption.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}方法论：PulseDispatch 三层抗失真防线}{6}{section.4}\protected@file@percent }
-\newlabel{sec:method}{{4}{6}{方法论：PulseDispatch 三层抗失真防线}{section.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}防线一：周期先验锚定的图门控时空计数网络（STCountNet）}{6}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}防线二：严格因果的漂移感知测试时自适应（DA-TTA）}{6}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}防线三：从扁平安全掩码 PPO 到 $O(2N)$ 分解式安全掩码策略}{7}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}理论分析：收敛性、过载悖论、安全不变性与动作分解复杂度}{7}{subsection.4.4}\protected@file@percent }
-\newlabel{sec:theory}{{4.4}{7}{理论分析：收敛性、过载悖论、安全不变性与动作分解复杂度}{subsection.4.4}{}}
-\citation{zeng2023dlinear}
-\citation{kim2022revin}
+\newlabel{tab:qualitative_comp}{{1}{9}{代表性同类应急预测与动态调度方法的七维度定性对比总表}{table.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}安全强化学习、无效动作掩码与高维动作分解}{9}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}同类代表性方法定性对比总结}{9}{subsection.2.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 本文主要数学符号及其物理含义与维度说明}}{10}{table.caption.3}\protected@file@percent }
+\newlabel{tab:notations}{{2}{10}{本文主要数学符号及其物理含义与维度说明}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}问题定义与统一约束 MDP 建模}{10}{section.3}\protected@file@percent }
+\newlabel{sec:problem}{{3}{10}{问题定义与统一约束 MDP 建模}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}统一任务定义与三大真实部署工况}{10}{subsection.3.1}\protected@file@percent }
+\newlabel{subsec:unified_task}{{3.1}{10}{统一任务定义与三大真实部署工况}{subsection.3.1}{}}
+\newlabel{eq:adj}{{1}{10}{统一任务定义与三大真实部署工况}{equation.1}{}}
+\newlabel{eq:comp_cost}{{2}{10}{统一任务定义与三大真实部署工况}{equation.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}需求感知前置：服务于状态构造的严格因果泊松到达率估计}{11}{subsection.3.2}\protected@file@percent }
+\newlabel{subsec:perception_front}{{3.2}{11}{需求感知前置：服务于状态构造的严格因果泊松到达率估计}{subsection.3.2}{}}
+\newlabel{eq:pnll}{{3}{11}{需求感知前置：服务于状态构造的严格因果泊松到达率估计}{equation.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}统一决策内核：带硬性安全掩码的约束 MDP 建模}{11}{subsection.3.3}\protected@file@percent }
+\newlabel{subsec:cmdp_core}{{3.3}{11}{统一决策内核：带硬性安全掩码的约束 MDP 建模}{subsection.3.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}融合感知预测与车队态势的结构化状态空间 $\mathcal  {S}$}{12}{subsubsection.3.3.1}\protected@file@percent }
+\newlabel{eq:node_feat}{{4}{12}{融合感知预测与车队态势的结构化状态空间 $\mathcal {S}$}{equation.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}离散重部署动作空间 $\mathcal  {A}$ 与硬性留守安全掩码 $\mathcal  {M}(s_t)$}{12}{subsubsection.3.3.2}\protected@file@percent }
+\newlabel{eq:act_space}{{5}{12}{离散重部署动作空间 $\mathcal {A}$ 与硬性留守安全掩码 $\mathcal {M}(s_t)$}{equation.5}{}}
+\newlabel{eq:mask}{{6}{12}{离散重部署动作空间 $\mathcal {A}$ 与硬性留守安全掩码 $\mathcal {M}(s_t)$}{equation.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}连续时间精确派单状态转移 $\mathcal  {P}$ 与复合运营奖励 $\mathcal  {R}$}{12}{subsubsection.3.3.3}\protected@file@percent }
+\newlabel{eq:resp_time}{{7}{12}{连续时间精确派单状态转移 $\mathcal {P}$ 与复合运营奖励 $\mathcal {R}$}{equation.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces PulseDispatch 一体化闭环架构：上游量级解耦 STCountNet 与无反向传播因果校准 DA-TTA 破解跨城迁移失灵，下游硬安全掩码与 $O(2N)$ 分解式安全强化学习实现零违规、低空驶的大都市应急调度。}}{13}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:arch}{{1}{13}{PulseDispatch 一体化闭环架构：上游量级解耦 STCountNet 与无反向传播因果校准 DA-TTA 破解跨城迁移失灵，下游硬安全掩码与 $O(2N)$ 分解式安全强化学习实现零违规、低空驶的大都市应急调度。}{figure.caption.4}{}}
+\newlabel{eq:reward}{{8}{13}{连续时间精确派单状态转移 $\mathcal {P}$ 与复合运营奖励 $\mathcal {R}$}{equation.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}方法论：PulseDispatch 跨城预测与安全调度闭环}{13}{section.4}\protected@file@percent }
+\newlabel{sec:method}{{4}{13}{方法论：PulseDispatch 跨城预测与安全调度闭环}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}模块一：量级解耦时空计数网络（STCountNet）}{13}{subsection.4.1}\protected@file@percent }
+\newlabel{subsec:stcountnet}{{4.1}{13}{模块一：量级解耦时空计数网络（STCountNet）}{subsection.4.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.1}设计动机：为何传统时空图模型跨城必崩？}{13}{subsubsection.4.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.2}逐层网络结构与数学表达}{14}{subsubsection.4.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{（1）量级无关的相对强度特征编码。}{14}{paragraph*.5}\protected@file@percent }
+\newlabel{eq:scale_norm}{{9}{14}{（1）量级无关的相对强度特征编码。}{equation.9}{}}
+\newlabel{eq:in_proj}{{10}{14}{（1）量级无关的相对强度特征编码。}{equation.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{（2）多尺度扩张因果门控时空块（Gated ST-Block）。}{14}{paragraph*.6}\protected@file@percent }
+\newlabel{eq:st_block}{{13}{14}{（2）多尺度扩张因果门控时空块（Gated ST-Block）。}{equation.13}{}}
+\@writefile{toc}{\contentsline {paragraph}{（3）多尺度时间聚合与对数空间残差锚定输出头。}{14}{paragraph*.7}\protected@file@percent }
+\newlabel{eq:st_out}{{14}{15}{（3）多尺度时间聚合与对数空间残差锚定输出头。}{equation.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}模块二：严格因果的漂移感知测试时自适应（DA-TTA）}{15}{subsection.4.2}\protected@file@percent }
+\newlabel{subsec:datta}{{4.2}{15}{模块二：严格因果的漂移感知测试时自适应（DA-TTA）}{subsection.4.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.1}曲率预处理泊松在线梯度更新}{15}{subsubsection.4.2.1}\protected@file@percent }
+\newlabel{eq:datta_obj}{{15}{15}{曲率预处理泊松在线梯度更新}{equation.15}{}}
+\newlabel{eq:datta_grad}{{16}{15}{曲率预处理泊松在线梯度更新}{equation.16}{}}
+\newlabel{eq:datta_upd}{{17}{15}{曲率预处理泊松在线梯度更新}{equation.17}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.2}严格因果目标城周期槽位在线融合}{15}{subsubsection.4.2.2}\protected@file@percent }
+\newlabel{eq:datta_blend}{{18}{15}{严格因果目标城周期槽位在线融合}{equation.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}模块三：暖启动硬安全掩码与 $O(2N)$ 分解式安全 PPO}{16}{subsection.4.3}\protected@file@percent }
+\newlabel{subsec:mppo}{{4.3}{16}{模块三：暖启动硬安全掩码与 $O(2N)$ 分解式安全 PPO}{subsection.4.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}两阶段安全训练范式：为何必须结合 BC 暖启动与硬安全掩码？}{16}{subsubsection.4.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{阶段一：受安全掩码保护的专家行为克隆暖启动。}{16}{paragraph*.9}\protected@file@percent }
+\newlabel{eq:bc_loss}{{19}{16}{阶段一：受安全掩码保护的专家行为克隆暖启动。}{equation.19}{}}
+\newlabel{eq:masked_softmax}{{20}{17}{阶段一：受安全掩码保护的专家行为克隆暖启动。}{equation.20}{}}
+\@writefile{toc}{\contentsline {paragraph}{阶段二：硬安全掩码截断 PPO 帕累托微调。}{17}{paragraph*.10}\protected@file@percent }
+\newlabel{eq:ppo_loss}{{21}{17}{阶段二：硬安全掩码截断 PPO 帕累托微调。}{equation.21}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.2}面向大都市 31 区的 $O(2N)$ 自回归动作分解策略（Factored-MaskablePPO）}{17}{subsubsection.4.3.2}\protected@file@percent }
+\newlabel{eq:fac_logp}{{22}{17}{面向大都市 31 区的 $O(2N)$ 自回归动作分解策略（Factored-MaskablePPO）}{equation.22}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}理论分析与严格数学证明}{18}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:theory}{{4.4}{18}{理论分析与严格数学证明}{subsection.4.4}{}}
+\newlabel{eq:prop1_bound}{{23}{18}{理论分析与严格数学证明}{Item.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}实验设置、数据集构建与评测体系}{20}{section.5}\protected@file@percent }
+\newlabel{sec:setup}{{5}{20}{实验设置、数据集构建与评测体系}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}跨洲四城 2021--2024 真实应急数据集构建}{20}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 跨洲四城 2021--2024 真实应急事件基准数据集概况（严格 2024 全年盲测）}}{21}{table.caption.12}\protected@file@percent }
+\newlabel{tab:datasets}{{3}{21}{跨洲四城 2021--2024 真实应急事件基准数据集概况（严格 2024 全年盲测）}{table.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}预测与调度双层评价指标体系}{21}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{（1）上游预测层指标。}{21}{paragraph*.13}\protected@file@percent }
 \citation{yu2018stgcn}
-\citation{nie2023patchtst}
 \citation{wu2019graphwavenet}
-\citation{li2024opencity}
-\citation{wang2021gsnet}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 跨洲四城 2021--2024 真实应急事件基准数据集概况（严格 2024 全年盲测）}}{8}{table.caption.3}\protected@file@percent }
-\newlabel{tab:datasets}{{2}{8}{跨洲四城 2021--2024 真实应急事件基准数据集概况（严格 2024 全年盲测）}{table.caption.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}工程原型系统实现}{8}{subsection.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}实验设置与跨洲四城多尺度数据集}{8}{section.5}\protected@file@percent }
-\newlabel{sec:setup}{{5}{8}{实验设置与跨洲四城多尺度数据集}{section.5}{}}
-\citation{zeng2023dlinear}
-\citation{kim2022revin}
-\citation{yu2018stgcn}
+\citation{kim2022revin,zeng2023dlinear}
 \citation{nie2023patchtst}
-\citation{wu2019graphwavenet}
 \citation{church1974mclp}
 \citation{vanhasselt2016ddqn,ji2019deep}
 \citation{tessler2019rcpo}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 2024 全年盲测 2 小时预测对比：北美急救数据集（纽约 31 区 632 万起 \& 旧金山 8 区，3 种子均值）}}{9}{table.caption.4}\protected@file@percent }
-\newlabel{tab:pred_all1}{{3}{9}{2024 全年盲测 2 小时预测对比：北美急救数据集（纽约 31 区 632 万起 \& 旧金山 8 区，3 种子均值）}{table.caption.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}实验结果与分析}{9}{section.6}\protected@file@percent }
-\newlabel{sec:results}{{6}{9}{实验结果与分析}{section.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}四城 17 模型 2 小时预测对比与跨尺度扩展性}{9}{subsection.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}跨范式调度同类方法与安全 RL 消融对比（57 动作 vs. 931 动作）}{9}{subsection.6.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 2024 全年盲测 2 小时预测对比：东亚交通事故数据集（双北 8 区 \& 台北 8 区，3 种子均值）}}{10}{table.caption.5}\protected@file@percent }
-\newlabel{tab:pred_all2}{{4}{10}{2024 全年盲测 2 小时预测对比：东亚交通事故数据集（双北 8 区 \& 台北 8 区，3 种子均值）}{table.caption.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}车队规模敏感性与 $O(2N)$ 分解策略突破 931 动作瓶颈}{10}{subsection.6.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 双北都会区与台北市 2024 盲测 2 小时预测性能对比（3 种子均值）。}}{11}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:pred_tw}{{2}{11}{双北都会区与台北市 2024 盲测 2 小时预测性能对比（3 种子均值）。}{figure.caption.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 跨范式调度同类方法与安全 RL 消融总表（2024 全年盲测；Gain/1k 表示相对静态基线每千次调车节省的响应分钟数）}}{11}{table.caption.7}\protected@file@percent }
-\newlabel{tab:dispatch_peer}{{5}{11}{跨范式调度同类方法与安全 RL 消融总表（2024 全年盲测；Gain/1k 表示相对静态基线每千次调车节省的响应分钟数）}{table.caption.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}支撑故事线的实证诊断分析}{11}{subsection.6.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 双北都会区 30 分钟粒度安全 RL 消融（14 车）与车队规模敏感性（12--18 车）盲测结果。}}{12}{figure.caption.8}\protected@file@percent }
-\newlabel{fig:ablation_tw}{{3}{12}{双北都会区 30 分钟粒度安全 RL 消融（14 车）与车队规模敏感性（12--18 车）盲测结果。}{figure.caption.8}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 纽约市官方 FDNY EMS 31 区大规模基准（632 万起事件，931 动作空间）预测与消融对比。}}{12}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:nyc_scale}{{4}{12}{纽约市官方 FDNY EMS 31 区大规模基准（632 万起事件，931 动作空间）预测与消融对比。}{figure.caption.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}实时指挥平台工程延迟验证}{12}{subsection.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}讨论与局限性}{12}{section.7}\protected@file@percent }
-\newlabel{sec:discussion}{{7}{12}{讨论与局限性}{section.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 预测与调度两大任务全部对比基线的范式分类与公平配置说明}}{22}{table.caption.15}\protected@file@percent }
+\newlabel{tab:baselines_cfg}{{4}{22}{预测与调度两大任务全部对比基线的范式分类与公平配置说明}{table.caption.15}{}}
+\@writefile{toc}{\contentsline {paragraph}{（2）下游调度层指标。}{22}{paragraph*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}全部对比基线方法与公平超参数配置}{22}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}软硬件实验平台与 C 语言精确事件仿真内核}{22}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}实验结果与深度分析}{22}{section.6}\protected@file@percent }
+\newlabel{sec:results}{{6}{22}{实验结果与深度分析}{section.6}{}}
+\citation{yu2018stgcn}
+\citation{wu2019graphwavenet}
+\citation{nie2023patchtst}
+\citation{kim2022revin,zeng2023dlinear}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 成绩一：跨城零样本与 7 天微调迁移预测主表（2024 目标城全年盲测；Peak5\_MAE 为全城前 5\% 极端高峰时段误差）}}{23}{table.caption.17}\protected@file@percent }
+\newlabel{tab:cross_city}{{5}{23}{成绩一：跨城零样本与 7 天微调迁移预测主表（2024 目标城全年盲测；Peak5\_MAE 为全城前 5\% 极端高峰时段误差）}{table.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}成绩一：跨城零样本迁移预测——跨越 7 倍量级鸿沟}{23}{subsection.6.1}\protected@file@percent }
+\newlabel{subsec:res_cross_city}{{6.1}{23}{成绩一：跨城零样本迁移预测——跨越 7 倍量级鸿沟}{subsection.6.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{任务定义与现实背景。}{23}{paragraph*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{实验现象与深度归因。}{23}{paragraph*.18}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 跨城主线核心实证：(a) 四城跨城零样本迁移与突发涌浪预测精度对比（相对顶刊零样本基线提升 +14.4\%--+251\%）；(b) 旧金山 $\to $ 双北 14 车零样本冷启动端到端调度对比，PulseDispatch 提速 2.65 分钟、空驶直降 75.1\% 且几乎 100\% 追平同城 3 年上限。}}{24}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:cross_e2e}{{2}{24}{跨城主线核心实证：(a) 四城跨城零样本迁移与突发涌浪预测精度对比（相对顶刊零样本基线提升 +14.4\%--+251\%）；(b) 旧金山 $\to $ 双北 14 车零样本冷启动端到端调度对比，PulseDispatch 提速 2.65 分钟、空驶直降 75.1\% 且几乎 100\% 追平同城 3 年上限。}{figure.caption.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}成绩二：跨城零样本冷启动端到端联动——追平同城三年满级上限}{24}{subsection.6.2}\protected@file@percent }
+\newlabel{subsec:res_e2e_coldstart}{{6.2}{24}{成绩二：跨城零样本冷启动端到端联动——追平同城三年满级上限}{subsection.6.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{任务定义与现实背景。}{24}{paragraph*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{实验现象与深度归因。}{24}{paragraph*.22}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 成绩二：旧金山 $\to $ 双北 14 车零样本冷启动端到端联动主表（0 天目标城历史，2024 全年盲测）}}{25}{table.caption.21}\protected@file@percent }
+\newlabel{tab:e2e_coldstart}{{6}{25}{成绩二：旧金山 $\to $ 双北 14 车零样本冷启动端到端联动主表（0 天目标城历史，2024 全年盲测）}{table.caption.21}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 成绩三：26 轮 48 小时 4.5$\times $ 局部突发热点涌浪压力测试（双北 14 车，2024 全年）}}{25}{table.caption.24}\protected@file@percent }
+\newlabel{tab:surge_test}{{7}{25}{成绩三：26 轮 48 小时 4.5$\times $ 局部突发热点涌浪压力测试（双北 14 车，2024 全年）}{table.caption.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}成绩三：非平稳局部突发热点涌浪追踪——准度翻 3.5 倍}{25}{subsection.6.3}\protected@file@percent }
+\newlabel{subsec:res_surge}{{6.3}{25}{成绩三：非平稳局部突发热点涌浪追踪——准度翻 3.5 倍}{subsection.6.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{任务定义与现实背景。}{25}{paragraph*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{实验现象与深度归因。}{25}{paragraph*.25}\protected@file@percent }
+\citation{church1974mclp}
+\citation{vanhasselt2016ddqn,ji2019deep}
+\citation{tessler2019rcpo}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 成绩四 \& 五：跨范式调度同类方法、安全 RL 消融与综合运营代价总表（2024 全年盲测；$J(0.5)=\text  {MeanRT}+0.5\times \text  {Moves}/1000$）}}{26}{table.caption.27}\protected@file@percent }
+\newlabel{tab:dispatch_peer}{{8}{26}{成绩四 \& 五：跨范式调度同类方法、安全 RL 消融与综合运营代价总表（2024 全年盲测；$J(0.5)=\text {MeanRT}+0.5\times \text {Moves}/1000$）}{table.caption.27}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}成绩四：跨范式同类人工智能派车对比与“零违规不坍缩”}{26}{subsection.6.4}\protected@file@percent }
+\newlabel{subsec:res_safe_rl}{{6.4}{26}{成绩四：跨范式同类人工智能派车对比与“零违规不坍缩”}{subsection.6.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{任务定义与现实背景。}{26}{paragraph*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{实验现象与深度归因。}{26}{paragraph*.28}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}成绩五：大幅压降空驶内耗、等预算帕累托统治与过载优势}{26}{subsection.6.5}\protected@file@percent }
+\newlabel{subsec:res_churn}{{6.5}{26}{成绩五：大幅压降空驶内耗、等预算帕累托统治与过载优势}{subsection.6.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{任务定义与现实背景。}{26}{paragraph*.31}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 双北都会区安全 RL 消融（14 车）与 12--18 车全谱段车队规模敏感性盲测结果。}}{27}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:ablation_tw}{{3}{27}{双北都会区安全 RL 消融（14 车）与 12--18 车全谱段车队规模敏感性盲测结果。}{figure.caption.29}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 纽约市官方 FDNY EMS 31 区大规模基准（632 万起事件，931 动作空间）消融与扩展性结果。}}{27}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:nyc_scale}{{4}{27}{纽约市官方 FDNY EMS 31 区大规模基准（632 万起事件，931 动作空间）消融与扩展性结果。}{figure.caption.30}{}}
+\@writefile{toc}{\contentsline {paragraph}{实验现象与深度归因。}{27}{paragraph*.33}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces 成绩五：双北（12--18 车）与纽约 31 区（140--160 车）车队规模敏感性与大降本收益汇总（2024 全年盲测）}}{28}{table.caption.32}\protected@file@percent }
+\newlabel{tab:sens_all}{{9}{28}{成绩五：双北（12--18 车）与纽约 31 区（140--160 车）车队规模敏感性与大降本收益汇总（2024 全年盲测）}{table.caption.32}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}实时指挥原型系统工程部署与早高峰演练验证}{28}{section.7}\protected@file@percent }
+\newlabel{sec:system}{{7}{28}{实时指挥原型系统工程部署与早高峰演练验证}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}系统三层架构与毫秒级纯 CPU 推理性能}{28}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}三座城市 2024 年真实最忙早高峰 8 小时演练实测}{28}{subsection.7.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces PulseDispatch 实时指挥原型在三城 2024 年真实最忙早高峰 8 小时（08:00--16:00）演练实测对比}}{29}{table.caption.34}\protected@file@percent }
+\newlabel{tab:live_demo}{{10}{29}{PulseDispatch 实时指挥原型在三城 2024 年真实最忙早高峰 8 小时（08:00--16:00）演练实测对比}{table.caption.34}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}讨论、工程边界与局限性}{29}{section.8}\protected@file@percent }
+\newlabel{sec:discussion}{{8}{29}{讨论、工程边界与局限性}{section.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}结论}{29}{section.9}\protected@file@percent }
+\newlabel{sec:conclusion}{{9}{29}{结论}{section.9}{}}
 \bibstyle{plainnat}
 \bibdata{references}
 \bibcite{achiam2017cpo}{{1}{2017}{{Achiam et~al.}}{{Achiam, Held, Tamar, and Abbeel}}}
@@ -123,17 +206,9 @@
 \bibcite{church1974mclp}{{3}{1974}{{Church and ReVelle}}{{}}}
 \bibcite{daskin1983mexclp}{{4}{1983}{{Daskin}}{{}}}
 \bibcite{fan2023dishts}{{5}{2023}{{Fan et~al.}}{{Fan, Wang, Wang, Wang, Zhou, and Fu}}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 双北都会区车队规模敏感性分析（12--18 辆车，2024 全年盲测）}}{13}{table.caption.10}\protected@file@percent }
-\newlabel{tab:sens_tw}{{6}{13}{双北都会区车队规模敏感性分析（12--18 辆车，2024 全年盲测）}{table.caption.10}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 纽约 31 区车队规模敏感性与 $O(2N)$ 分解策略突破（140--200 辆救护车，2024 全年 163 万起真实事件）}}{13}{table.caption.11}\protected@file@percent }
-\newlabel{tab:sens_nyc}{{7}{13}{纽约 31 区车队规模敏感性与 $O(2N)$ 分解策略突破（140--200 辆救护车，2024 全年 163 万起真实事件）}{table.caption.11}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}结论}{13}{section.8}\protected@file@percent }
-\newlabel{sec:conclusion}{{8}{13}{结论}{section.8}{}}
 \bibcite{gendreau2001dynamic}{{6}{2001}{{Gendreau et~al.}}{{Gendreau, Laporte, and Semet}}}
 \bibcite{guo2019astgcn}{{7}{2019}{{Guo et~al.}}{{Guo, Lin, Feng, Song, and Wan}}}
 \bibcite{hester2018dqfd}{{8}{2018}{{Hester et~al.}}{{Hester, Vecerik, Pietquin, Lanctot, Schaul, Piot, Horgan, Quan, Sendonaris, Osband, et~al.}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 理论支撑实证诊断：(a) 纽约 FDNY EMS 2021--2024 年 48 个月真实需求漂移（+9.33\% 持续增长）；(b) 跨范式调度方法的单位调车运营效率对比（Gain per 1,000 Moves）。}}{14}{figure.caption.12}\protected@file@percent }
-\newlabel{fig:diag}{{5}{14}{理论支撑实证诊断：(a) 纽约 FDNY EMS 2021--2024 年 48 个月真实需求漂移（+9.33\% 持续增长）；(b) 跨范式调度方法的单位调车运营效率对比（Gain per 1,000 Moves）。}{figure.caption.12}{}}
 \bibcite{huang2022masking}{{9}{2022}{{Huang and Onta{\~n}{\'o}n}}{{}}}
 \bibcite{ji2019deep}{{10}{2019}{{Ji et~al.}}{{Ji, Zheng, Wang, and Li}}}
 \bibcite{kim2025tafas}{{11}{2025}{{Kim et~al.}}{{Kim, Kim, Mok, and Yoon}}}
@@ -164,4 +239,4 @@
 \bibcite{yuan2018heteroconvlstm}{{36}{2018}{{Yuan et~al.}}{{Yuan, Zhou, and Yang}}}
 \bibcite{zeng2023dlinear}{{37}{2023}{{Zeng et~al.}}{{Zeng, Chen, Zhang, and Xu}}}
 \bibcite{zhou2020riskoracle}{{38}{2020}{{Zhou et~al.}}{{Zhou, Wang, Xie, Chen, and Liu}}}
-\gdef \@abspage@last{17}
+\gdef \@abspage@last{33}

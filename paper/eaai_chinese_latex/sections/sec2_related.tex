@@ -1,0 +1,59 @@
+%% ============================================================================
+\section{相关工作与同类方法定性对比}
+\label{sec:related}
+
+围绕本文“跨城零样本应急需求预测”与“低空驶零违规安全强化学习调度”上下游衔接的核心主线，本节从四个代表性研究阵营系统梳理现有文献的技术演进与核心局限，并在表~\ref{tab:qualitative_comp} 中给出七维度定性对比。
+
+\subsection{城市应急需求与道路交通事故时空预测}
+城市应急呼救与道路交通事故预测本质上属于高稀疏、强周期且具空间传染特征的时空计数建模问题。早期急救需求预测主要依赖经典统计学方法，例如基于历史同期滑动平均、指数平滑以及时间序列自回归模型预测急救呼叫量 \citep{setzler2009ems}。此类方法计算透明且不易过拟合，但难以刻画跨区域路网联动与非线性突发波动。
+
+随着图神经网络（Graph Neural Networks, GNN）在智能交通领域的兴起，时空图卷积架构成为主流范式。STGCN \citep{yu2018stgcn} 首次将一维门控时间卷积与切比雪夫谱图卷积交替堆叠，实现了高效的时空联合建模；DCRNN \citep{li2018dcrnn} 将有向路网上的双向随机游走扩散卷积嵌入循环神经网络以捕捉上下游传播；Graph WaveNet \citep{wu2019graphwavenet} 进一步引入可学习的自适应邻接矩阵与扩张因果时间卷积，无需依赖完整先验路网即可挖掘隐含空间相关性；ASTGCN \citep{guo2019astgcn} 与 STSGCN \citep{song2020stsgcn} 则分别通过时空注意力机制与局部时空同步图加强了周期性建模。针对比常规车流更稀疏的道路交通事故风险预测，Hetero-ConvLSTM \citep{yuan2018heteroconvlstm} 引入空间异质性卷积长短期记忆网络，RiskOracle \citep{zhou2020riskoracle} 构建差分时空网络以捕捉细粒度风险演化，GSNet/MG-STNET \citep{wang2021gsnet} 则融合地理与语义多图结构处理零膨胀事故计数。
+
+近年来，通用长短期时间序列预测模型在时空领域展现出强大竞争力。DLinear \citep{zeng2023dlinear} 通过极简的趋势—季节线性分解证明了轻量化结构的有效性；PatchTST \citep{nie2023patchtst} 提出通道独立（Channel-Independent）的切片 Transformer 架构，显著增强了跨变量泛化能力；TimesNet \citep{wu2023timesnet} 将一维序列折叠为二维张量以捕捉多周期变化；iTransformer \citep{liu2024itransformer} 通过倒置注意力维度捕获变量间相关性；OpenCity \citep{li2024opencity} 则探索了跨城市预训练的时空基础模型。
+
+\textbf{现有研究局限：} 上述时空图模型与深度序列模型存在两个突出短板：其一，绝大多数模型面向连续高斯流量采用均方误差（MSE）损失函数，在 30 分钟--2 小时离散应急计数场景中容易输出负值或过度平滑极端峰值；其二，模型输入层与可学习节点嵌入高度绑定于源城市的绝对事件量级与固定拓扑结构，一旦在无目标城历史数据的情况下直接零样本跨城迁移，极易发生灾难性负迁移。
+
+\subsection{非平稳时间序列归一化与测试时自适应（TTA）}
+为克服时间序列在测试阶段的分布漂移（Distribution Shift），现有文献主要沿两条技术路线展开。
+
+第一条路线是\textbf{可逆实例归一化与非平稳变换}。RevIN \citep{kim2022revin} 在模型输入端按滑动窗口均值与标准差进行逐实例标准化，并在输出端执行对称反归一化，有效消除了局部水平偏移；Non-stationary Transformers \citep{liu2022nonstationary} 通过去平稳注意力机制缓解过度平稳化导致的特征退化；Dish-TS \citep{fan2023dishts} 进一步区分回望窗口与预测窗口的分布差异，分别学习输入与输出端的双层缩放系数；FSNet \citep{pham2023fsnet} 则引入受互补学习系统启发的快慢双轨在线适应记忆模块。
+
+第二条路线源自计算机视觉领域的\textbf{测试时自适应（Test-Time Adaptation, TTA）}。Tent \citep{wang2021tent} 在测试期通过最小化预测熵在线微调批归一化层仿射参数；CoTTA \citep{wang2022cotta} 引入权重平均与随机参数恢复以防止持续域漂移下的灾难性遗忘。近期，TTA 被引入时间序列预测领域，例如 TAFAS \citep{kim2025tafas} 利用测试流中延迟到达的部分真实观测值，结合周期门控校准模块对预测模型进行测试时反向传播微调。
+
+\textbf{现有研究局限：} 在城市应急计数跨城迁移场景中，现有两类方法均面临明显瓶颈。一方面，窗口级均值—方差归一化（如 RevIN）假设目标序列接近连续对称分布，但在稀疏小城（如台北每 2 小时单区均值仅 0.69 起，大量时段为 0）中，窗口标准差极小会导致反归一化后出现严重正偏（实测 Bias 高达 1.63），且无法学习目标城市特有的周内/日内周期结构；另一方面，依赖反向传播的 TTA 方法在 31 区高频滚动部署中计算开销较大，且在突发热点冲击下易受单步异常值梯度干扰而发散。相比之下，本文提出的 DA-TTA 基于曲率预处理泊松解析梯度与目标城图拉普拉斯空间正则，无需反向传播即可在微秒级实现强凸收敛的跨城与突发漂移校准。
+
+\subsection{应急车辆动态重部署：运筹优化与深度强化学习}
+应急车辆驻点选址与动态重部署是经典运筹学与管理科学的核心问题之一。静态选址模型始于最大覆盖位置问题 MCLP \citep{church1974mclp} 与考虑车辆忙碌概率的最大期望覆盖问题 MEXCLP \citep{daskin1983mexclp}。随着实时定位与通信技术的发展，学者们将静态选址拓展至动态重部署（Dynamic Redeployment）：\citet{gendreau2001dynamic} 提出并行禁忌搜索算法实时求解动态救护车重定位；\citet{maxwell2010adp} 与 \citet{schmid2012solving} 将救护车调度建模为大规模马尔可夫决策过程，采用近似动态规划（Approximate Dynamic Programming, ADP）逼近价值函数；\citet{vanbarneveld2016effect} 系统分析了静态合规表与动态重部署对超时惩罚的影响。
+
+近年来，深度强化学习凭借端到端特征提取与毫秒级在线推理优势，逐步应用于应急车辆动态调度。\citet{ji2019deep} 基于深度 Q 网络（DQN）\citep{mnih2015dqn} 与 Double-DQN \citep{vanhasselt2016ddqn} 实现了基于实时路况与需求预测的救护车重部署框架，验证了值函数强化学习在小规模模拟环境中的潜力。
+
+\textbf{现有研究局限：} 现有调度文献存在三个关键工程缺口：（1）\textbf{“预测—调度”割裂评测}，几乎所有调度研究均假设上游预测完美无偏或仅基于同城全量历史，从未评估上游跨城迁移失准对下游调度的级联毒害效应；（2）\textbf{忽视空驶运营内耗}，贪心启发式与经典 MCLP 仅优化平均响应时间，忽视了每年近万次跨区空驶带来的巨额油耗、司机疲劳以及高负荷下的在途运力损耗；（3）\textbf{缺乏大都市高维实证}，多数深度强化学习调度仅在 5--10 个网格或合成泊松流上验证，未接受纽约 31 个官方分区（931 维离散动作空间）百万级真实事件的大尺度检验。
+
+\subsection{安全强化学习、无效动作掩码与高维动作分解}
+应急救护属于典型的安全关键型（Safety-Critical）决策系统，严禁算法在训练或上线期间调走某片区最后 1 辆待命车而人为制造“防务真空”。在安全强化学习领域，约束策略优化 CPO \citep{achiam2017cpo} 通过二阶信任域投影近似满足期望约束；奖励约束策略优化 RCPO / Lagrangian-PPO \citep{tessler2019rcpo} 将安全约束转化为拉格朗日软惩罚项，通过原—对偶交替更新平衡收益与违规代价。然而，软约束方法仅在期望意义下逼近安全边界，既无法杜绝单步违规，又在应急调度中极易因对偶乘子过冲而坍缩为完全不调车的退化策略。
+
+与软惩罚形成鲜明对比的是\textbf{无效动作掩码（Invalid Action Masking）} \citep{huang2022masking}，通过在策略网络 Softmax 层之前将非法动作对应的 logits 置为 $-\infty$，可从数学上提供 100\% 的硬性安全保障，且保留正确的策略梯度方向。为克服稀疏回报与大动作空间下的冷启动探索难题，结合广义优势估计（GAE）\citep{schulman2016gae}、近端策略优化（PPO）\citep{schulman2017ppo} 与专家示范暖启动（如 DQfD \citep{hester2018dqfd} 及行为克隆 BC）已成为高效范式。进一步面对 $O(N^2)$ 组合动作空间爆炸问题，受指针网络（Pointer Networks）\citep{vinyals2015pointer} 启发，将联合动作分布自回归分解为节点共享的序列指针决策，可将输出空间复杂度从平方级降至线性级 $O(2N)$。
+
+\subsection{同类代表性方法定性对比总结}
+表~\ref{tab:qualitative_comp} 从跨城免重训迁移、严格因果测试时自适应、硬性留守安全约束、显式空驶内耗控制、跨洲多城百万级真实验证、30+ 分区高维动作扩展性以及毫秒级实时推理延迟七个工程核心维度，对上述代表性方法与本文框架进行了全面定性对比。可以看出，现有研究均只覆盖其中 1--3 个维度，而 \textbf{PulseDispatch} 首次在统一闭环框架内实现了全部七个维度的协同满足。
+
+\begin{table*}[t]
+\centering
+\caption{代表性同类应急预测与动态调度方法的七维度定性对比总表}
+\label{tab:qualitative_comp}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{代表性方法} & \textbf{所属核心范式} & \textbf{跨城免重训} & \textbf{因果 TTA} & \textbf{硬安全约束} & \textbf{控空驶内耗} & \textbf{多城百万级} & \textbf{30+区扩展} & \textbf{实时延迟} \\
+\midrule
+STGCN \citep{yu2018stgcn} / GraphWaveNet \citep{wu2019graphwavenet} & 时空图预测 & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark & \cmark \\
+GSNet \citep{wang2021gsnet} / Hetero-ConvLSTM \citep{yuan2018heteroconvlstm} & 事故风险预测 & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark & \xmark \\
+DLinear \citep{zeng2023dlinear} / PatchTST \citep{nie2023patchtst} & 通用时序预测 & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark & \cmark \\
+RevIN \citep{kim2022revin} / TAFAS \citep{kim2025tafas} & 非平稳/TTA 预测 & \xmark & \cmark & \xmark & \xmark & \xmark & \cmark & \xmark \\
+MCLP \citep{church1974mclp} / ADP \citep{maxwell2010adp,schmid2012solving} & 运筹优化调度 & \xmark & \xmark & \cmark & \xmark & \xmark & \xmark & \xmark \\
+Deep-RL Ambulance \citep{ji2019deep} & 值函数 DRL 调度 & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+RCPO / Lagrangian-PPO \citep{tessler2019rcpo} & 软约束安全 RL & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\textbf{PulseDispatch（本文）} & \textbf{可迁移预测 + 安全 RL 调度} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabular}}
+\end{table*}

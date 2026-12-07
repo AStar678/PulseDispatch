@@ -1,0 +1,62 @@
+\contentsline {section}{\numberline {1}引言}{5}{section.1}%
+\contentsline {subsection}{\numberline {1.1}研究背景与现实工程困境}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}跨城应急部署的链式失效诊断}{5}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}本文核心思路与主要贡献}{6}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}本文组织结构}{7}{subsection.1.4}%
+\contentsline {section}{\numberline {2}相关工作与同类方法定性对比}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}城市应急需求与道路交通事故时空预测}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}非平稳时间序列归一化与测试时自适应（TTA）}{8}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}应急车辆动态重部署：运筹优化与深度强化学习}{8}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}安全强化学习、无效动作掩码与高维动作分解}{9}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}同类代表性方法定性对比总结}{9}{subsection.2.5}%
+\contentsline {section}{\numberline {3}问题定义与统一约束 MDP 建模}{10}{section.3}%
+\contentsline {subsection}{\numberline {3.1}统一任务定义与三大真实部署工况}{10}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}需求感知前置：服务于状态构造的严格因果泊松到达率估计}{11}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}统一决策内核：带硬性安全掩码的约束 MDP 建模}{11}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}融合感知预测与车队态势的结构化状态空间 $\mathcal {S}$}{12}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}离散重部署动作空间 $\mathcal {A}$ 与硬性留守安全掩码 $\mathcal {M}(s_t)$}{12}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}连续时间精确派单状态转移 $\mathcal {P}$ 与复合运营奖励 $\mathcal {R}$}{12}{subsubsection.3.3.3}%
+\contentsline {section}{\numberline {4}方法论：PulseDispatch 跨城预测与安全调度闭环}{13}{section.4}%
+\contentsline {subsection}{\numberline {4.1}模块一：量级解耦时空计数网络（STCountNet）}{13}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}设计动机：为何传统时空图模型跨城必崩？}{13}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {4.1.2}逐层网络结构与数学表达}{14}{subsubsection.4.1.2}%
+\contentsline {paragraph}{（1）量级无关的相对强度特征编码。}{14}{paragraph*.5}%
+\contentsline {paragraph}{（2）多尺度扩张因果门控时空块（Gated ST-Block）。}{14}{paragraph*.6}%
+\contentsline {paragraph}{（3）多尺度时间聚合与对数空间残差锚定输出头。}{14}{paragraph*.7}%
+\contentsline {subsection}{\numberline {4.2}模块二：严格因果的漂移感知测试时自适应（DA-TTA）}{15}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}曲率预处理泊松在线梯度更新}{15}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}严格因果目标城周期槽位在线融合}{15}{subsubsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.3}模块三：暖启动硬安全掩码与 $O(2N)$ 分解式安全 PPO}{16}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}两阶段安全训练范式：为何必须结合 BC 暖启动与硬安全掩码？}{16}{subsubsection.4.3.1}%
+\contentsline {paragraph}{阶段一：受安全掩码保护的专家行为克隆暖启动。}{16}{paragraph*.9}%
+\contentsline {paragraph}{阶段二：硬安全掩码截断 PPO 帕累托微调。}{17}{paragraph*.10}%
+\contentsline {subsubsection}{\numberline {4.3.2}面向大都市 31 区的 $O(2N)$ 自回归动作分解策略（Factored-MaskablePPO）}{17}{subsubsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.4}理论分析与严格数学证明}{18}{subsection.4.4}%
+\contentsline {section}{\numberline {5}实验设置、数据集构建与评测体系}{20}{section.5}%
+\contentsline {subsection}{\numberline {5.1}跨洲四城 2021--2024 真实应急数据集构建}{20}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}预测与调度双层评价指标体系}{21}{subsection.5.2}%
+\contentsline {paragraph}{（1）上游预测层指标。}{21}{paragraph*.13}%
+\contentsline {paragraph}{（2）下游调度层指标。}{22}{paragraph*.14}%
+\contentsline {subsection}{\numberline {5.3}全部对比基线方法与公平超参数配置}{22}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}软硬件实验平台与 C 语言精确事件仿真内核}{22}{subsection.5.4}%
+\contentsline {section}{\numberline {6}实验结果与深度分析}{22}{section.6}%
+\contentsline {subsection}{\numberline {6.1}成绩一：跨城零样本迁移预测——跨越 7 倍量级鸿沟}{23}{subsection.6.1}%
+\contentsline {paragraph}{任务定义与现实背景。}{23}{paragraph*.16}%
+\contentsline {paragraph}{实验现象与深度归因。}{23}{paragraph*.18}%
+\contentsline {subsection}{\numberline {6.2}成绩二：跨城零样本冷启动端到端联动——追平同城三年满级上限}{24}{subsection.6.2}%
+\contentsline {paragraph}{任务定义与现实背景。}{24}{paragraph*.20}%
+\contentsline {paragraph}{实验现象与深度归因。}{24}{paragraph*.22}%
+\contentsline {subsection}{\numberline {6.3}成绩三：非平稳局部突发热点涌浪追踪——准度翻 3.5 倍}{25}{subsection.6.3}%
+\contentsline {paragraph}{任务定义与现实背景。}{25}{paragraph*.23}%
+\contentsline {paragraph}{实验现象与深度归因。}{25}{paragraph*.25}%
+\contentsline {subsection}{\numberline {6.4}成绩四：跨范式同类人工智能派车对比与“零违规不坍缩”}{26}{subsection.6.4}%
+\contentsline {paragraph}{任务定义与现实背景。}{26}{paragraph*.26}%
+\contentsline {paragraph}{实验现象与深度归因。}{26}{paragraph*.28}%
+\contentsline {subsection}{\numberline {6.5}成绩五：大幅压降空驶内耗、等预算帕累托统治与过载优势}{26}{subsection.6.5}%
+\contentsline {paragraph}{任务定义与现实背景。}{26}{paragraph*.31}%
+\contentsline {paragraph}{实验现象与深度归因。}{27}{paragraph*.33}%
+\contentsline {section}{\numberline {7}实时指挥原型系统工程部署与早高峰演练验证}{28}{section.7}%
+\contentsline {subsection}{\numberline {7.1}系统三层架构与毫秒级纯 CPU 推理性能}{28}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}三座城市 2024 年真实最忙早高峰 8 小时演练实测}{28}{subsection.7.2}%
+\contentsline {section}{\numberline {8}讨论、工程边界与局限性}{29}{section.8}%
+\contentsline {section}{\numberline {9}结论}{29}{section.9}%

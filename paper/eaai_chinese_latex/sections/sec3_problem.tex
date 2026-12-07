@@ -1,0 +1,115 @@
+%% ============================================================================
+\section{问题定义与统一约束 MDP 建模}
+\label{sec:problem}
+
+本文聚焦于\textbf{单一且完整的端到端工程任务}——\textbf{跨城零样本与非平稳条件下的安全低空驶应急车辆动态重部署问题}。简言之，面对一座缺乏多年历史出警数据的新建/中小目标城市，或面对突发灾害引发的空间需求剧烈漂移，系统需在不依赖目标城离线重训的前提下，周期性地做出“是否跨区调车、从哪调出、向哪增援”的序贯决策，在绝对不抽空任何片区留守底线的安全约束下，最小化全城真实急救响应时间与综合空驶运营代价。
+
+为使后续算法推导与实验评测清晰无歧义，本节首先建立全篇统一的数学符号体系（表~\ref{tab:notations}），随后给出该统一任务的形式化目标与三大真实部署工况，最后将其严格建模为“严格因果需求感知前置 + 硬安全掩码约束马尔可夫决策过程（CMDP）”一体化决策问题。
+
+\begin{table*}[t]
+\centering
+\caption{本文主要数学符号及其物理含义与维度说明}
+\label{tab:notations}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lll}
+\toprule
+\textbf{符号} & \textbf{物理含义与工程解释} & \textbf{取值范围 / 维度} \\
+\midrule
+$N, M$ & 城市应急调度分区总数、应急救援车队总车辆数 & $N\in\{8, 31\}$，$M\in[6, 200]$ \\
+$L, H$ & 历史回望窗口步数、未来多步预测视界步数 & 2h 窗口 $L=84, H=4$；30m 窗口 $L=96, H=4$ \\
+$D_{ij}$ & 区域 $i$ 与区域 $j$ 质心间的平均应急车辆行驶时间（分钟） & $\mathbf{D} \in \mathbb{R}_{>0}^{N\times N}$ \\
+$\mathbf{A}, \mathbf{L}$ & 带自环的行归一化空间邻接矩阵、图拉普拉斯矩阵 $\mathbf{L}=\mathbf{I}-\mathbf{A}$ & $\mathbb{R}^{N\times N}$ \\
+$\mathbf{y}_t, \mathbf{Y}_{t-L:t-1}$ & 第 $t$ 步各区真实到达事件计数向量、历史 $L$ 步计数矩阵 & $\mathbb{Z}_{\ge 0}^N$，$\mathbb{Z}_{\ge 0}^{L\times N}$ \\
+$\hat{\boldsymbol{\lambda}}^{\text{base}}_t, \hat{\boldsymbol{\lambda}}^{\text{DA}}_t$ & 骨干网络基础到达率估计、经 DA-TTA 在线校准后的到达率估计 & $\mathbb{R}_{>0}^{H\times N}$ \\
+$\mathbf{a}_t \in [-B, B]^N$ & DA-TTA 在线维护的 $N$ 维区域级对数增益校准向量 & $\mathbb{R}^N$ \\
+$s_t, a_t, \mathcal{M}_t$ & 调度状态向量、重部署动作索引、硬性留守安全掩码 & $s_t\in\mathbb{R}^{6N+4}$，$\mathcal{M}_t\in\{0,1\}^{|\mathcal{A}|}$ \\
+$\text{idle}_t(u)$ & 第 $t$ 步决策时刻位于区域 $u$ 的当前空闲待命车辆数 & $\mathbb{Z}_{\ge 0}$ \\
+$\tau_e, T_{\text{svc}}$ & 单起应急事件 $e$ 的响应时间（分钟）、单次现场处置服务时长 & $\tau_e > 0$，$T_{\text{svc}}\in\{34, 35\}$ min \\
+$\beta, J(\lambda)$ & 强化学习空驶惩罚系数、含空驶折算的综合运营代价指标 & $\beta\ge 0$，$\lambda\in\{0.25, 0.5\}$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{统一任务定义与三大真实部署工况}
+\label{subsec:unified_task}
+
+考虑一座数据充裕的\textbf{源城市} $\mathcal{G}^{\text{src}} = (\mathcal{V}^{\text{src}}, \mathbf{A}^{\text{src}})$（例如旧金山市）与一座待部署的\textbf{目标城市} $\mathcal{G}^{\text{tgt}} = (\mathcal{V}^{\text{tgt}}, \mathbf{A}^{\text{tgt}})$（例如双北都会区、台北市或纽约市）。城市按行政与地理边界划分为 $N$ 个应急调度片区，并配备 $M$ 辆应急救援车辆。记区域 $i$ 到区域 $j$ 的平均应急通行时间为 $D_{ij}$（分钟），令 $\sigma = \text{median}(\{D_{ij}: D_{ij} > 5\})$ 为跨区通行时间中位数，通过高斯核构造带自环的行归一化空间路网邻接矩阵 $\mathbf{A} \in \mathbb{R}^{N\times N}$：
+\begin{equation}
+W_{ij} = \exp\!\left(-\frac{D_{ij}^2}{\sigma^2}\right)\mathbb{I}(D_{ij} \le 2\sigma), \quad W_{ii} = 1, \quad A_{ij} = \frac{W_{ij}}{\sum_{k=1}^{N} W_{ik}}.
+\label{eq:adj}
+\end{equation}
+式~\eqref{eq:adj} 确保每个片区既保留自身历史演化的主导权重（$W_{ii}=1$），又能沿邻近应急通道与半径 $2\sigma$ 内的相邻片区进行空间信息扩散。
+
+在目标城市连续运行周期 $[0, T)$ 内（每 30 分钟触发一次前瞻性重部署决策），系统仅已知源城市历史数据、目标城路网矩阵 $\mathbf{A}^{\text{tgt}}$、当前时刻实时车队位置与过去已发生的因果出警记录 $\mathbf{Y}_{t-L:t-1}$。本文的\textbf{唯一核心优化目标}是设计一个端到端闭环策略 $\Pi$，在每一决策时刻 $t$ 输出合法的重部署动作 $a_t$，在严格满足零防区抽空安全底线的前提下，联合最小化全城所有真实到达应急事件 $\mathcal{E}$ 的平均响应时间 $\overline{\tau}$ 与含空驶折算的\textbf{综合运营代价（Composite Operational Cost）}：
+\begin{equation}
+\min_{\Pi}\; J(\lambda) = \overline{\tau} + \lambda \cdot \frac{N_{\text{moves}}}{1000}, \qquad \text{s.t.}\quad \text{idle}_{t^+}(u) \ge 1,\;\; \forall t,\; \forall u\text{（当调出前 }\text{idle}_t(u)\ge 1\text{）},
+\label{eq:comp_cost}
+\end{equation}
+其中 $\overline{\tau} = \frac{1}{|\mathcal{E}|}\sum_{e\in\mathcal{E}} \tau_e$ 为全年平均响应时间（分钟），$N_{\text{moves}} = \sum_{t=0}^{T-1}\mathbb{I}(a_t \neq 0)$ 为全年主动跨区调车总次数，$\lambda \in \{0.25, 0.5\}$ 表示每 1,000 次跨区空驶出车所折合的系统油耗、车辆损耗与机组疲劳等价等待分钟数。
+
+为全面检验系统能否真正从数据充裕的大都市走向复杂现实世界，本文将上述统一任务置于三类递进的真实工程部署工况下进行压力测试：
+\begin{itemize}
+    \item \textbf{工况 A（跨城零样本冷启动部署）：} 目标城市没有任何本地历史出警训练数据，初始驻防只能按全城片区均匀布防（Static Equal），且严禁对源城训练好的预测骨干权重做任何梯度反向传播微调；系统上线后必须仅凭实时因果观测在短时间内抹平高达 2--7 倍的跨城量级鸿沟，直接驱动下游安全调度。
+    \item \textbf{工况 B（非平稳局部突发热点涌浪）：} 在目标城日常运行流中，周期性向原本低基线的非中心片区注入持续 48 小时、强度骤增 4.5 倍的局部泊松突发冲击（模拟大型集会、极端暴雨内涝或主干道连环事故），考验系统在无事前预警条件下快速锁定新热点并精准前置增援的闭环韧性。
+    \item \textbf{工况 C（大都市多分区与高负荷常态运营）：} 当城市扩展至纽约官方 31 区（单步离散动作高达 931 维）乃至车队极端过载时，考验系统在同城大规模常态运营中兼顾响应提速、零违规安全底线与 75\%--89\% 空驶压降的综合帕累托能力。
+\end{itemize}
+
+\subsection{需求感知前置：服务于状态构造的严格因果泊松到达率估计}
+\label{subsec:perception_front}
+
+在上述统一调度任务中，决策器之所以需要“前瞻性重部署”，是因为如果等到警情已经爆发再派车，跨区通行延迟将不可挽回；然而未来多步的真实呼救强度 $\boldsymbol{\lambda}_{t:t+H-1}$ 在决策时刻 $t$ 是不可观测的。因此，\textbf{时空应急计数预测并非与调度割裂的独立任务，而是统一闭环决策中不可或缺的“状态感知前置环节”}——其直接职责是为下游决策状态 $s_t$ 提供无偏、低方差且对跨城量级与突发热点高度敏感的未来需求场估计 $\hat{\boldsymbol{\lambda}}^{\text{DA}}_{t:t+H-1}$。
+
+具体而言，将连续时间按步长 $\Delta t$ 离散化（实时调度耦合采用 $\Delta t = 30$ 分钟、每日 48 步、回望两日 $L=96$ 步；跨城预测独立诊断基准采用 $\Delta t = 2$ 小时、每日 12 步、回望一周 $L=84$ 步）。设 $\mathbf{y}_t = [y_{t,1}, \dots, y_{t,N}]^\top \in \mathbb{Z}_{\ge 0}^N$ 为第 $t$ 步各片区真实到达的应急事件计数，$\mathbf{c}_t = (\text{slot}_t, \text{dow}_t)$ 为时段与星期日历编码。应急到达在微观上服从非齐次时空泊松过程 $y_{t,i} \sim \text{Poisson}(\lambda_{t,i})$，因此感知骨干在源城训练时采用严格契合离散非负计数特性的\textbf{泊松负对数似然损失（Poisson NLL）}：
+\begin{equation}
+\mathcal{L}_{\text{PNLL}}(\hat{\boldsymbol{\lambda}}, \mathbf{Y}) = \frac{1}{HN}\sum_{h=0}^{H-1}\sum_{i=1}^{N}\left(\hat{\lambda}_{t+h,i} - y_{t+h,i}\log\!\left(\hat{\lambda}_{t+h,i}+\epsilon\right)\right),
+\label{eq:pnll}
+\end{equation}
+其中 $\epsilon = 10^{-6}$ 用于防止对数零溢出。相比高斯均方误差（MSE），泊松似然天然匹配离散计数的“均值—方差同阶”异方差特征，既能保证输出到达率严格为正，又能在低频稀疏区与高频中心区之间保持均衡梯度。在目标城在线部署时，感知模块严禁偷看未来数据、严禁反传微调骨干权重，仅在时刻 $t$ 严格因果地利用上一时刻已观测到的真值 $\mathbf{y}_{t-1}$ 完成在线漂移校准，并将校准结果 $\hat{\boldsymbol{\lambda}}^{\text{DA}}_{t:t+H-1}$ 实时注入下游 CMDP 状态向量。
+
+\subsection{统一决策内核：带硬性安全掩码的约束 MDP 建模}
+\label{subsec:cmdp_core}
+
+在配备 $M$ 辆应急救护车的连续时间离散事件仿真环境中，每 30 分钟触发一次前瞻性重部署决策，并与微观连续时间事件派单无缝耦合。该统一序贯控制问题形式化定义为带硬性安全掩码的约束马尔可夫决策过程（CMDP）$(\mathcal{S}, \mathcal{A}, \mathcal{M}, \mathcal{P}, \mathcal{R}, \gamma)$：
+
+\subsubsection{融合感知预测与车队态势的结构化状态空间 $\mathcal{S}$}
+在每一决策步 $t$（对应物理时刻 $t_{\min} = 30t$ 分钟），系统将感知前置输出的校准需求场 $\hat{\boldsymbol{\lambda}}^{\text{DA}}_t$ 与当前实时车队分布融合，为每个调度区域 $i \in \{1,\dots,N\}$ 构建 6 维局部状态特征（在 $O(2N)$ 分解式策略中进一步扩展为 8 维节点特征）：
+\begin{equation}
+\mathbf{f}_{t,i} = \left[\frac{\text{idle}_t(i)}{c_v},\; \frac{\text{tot}_t(i)}{c_v},\; \frac{\text{ETA}_t(i)}{30},\; \frac{\hat{\lambda}^{\text{DA}}_{t,0,i}}{c_p},\; \frac{\bar{\lambda}^{\text{DA}}_{t,i}}{c_p},\; s_{\text{share},i}\right]^\top \in \mathbb{R}^6,
+\label{eq:node_feat}
+\end{equation}
+其中 $\text{idle}_t(i)$ 为当前停驻区域 $i$ 且空闲待命的车辆数；$\text{tot}_t(i)$ 为当前归属区域 $i$ 的总车数（含正在执行任务即将释放的车辆）；$\text{ETA}_t(i) = \min_{k\in\{1,\dots,M\}}\left(\max(0, t^{\text{free}}_k - t_{\min}) + D_{z_k, i}\right)$ 表示全城最快一辆车能够赶到区域 $i$ 的预计等待与通行总时间；$\hat{\lambda}^{\text{DA}}_{t,0,i}$ 与 $\bar{\lambda}^{\text{DA}}_{t,i} = \frac{1}{4}\sum_{h=0}^{3}\hat{\lambda}^{\text{DA}}_{t,h,i}$ 分别代表感知前置校准后的未来 30 分钟瞬时需求与未来 2 小时平均需求估计；$s_{\text{share},i}$ 为区域需求份额（在跨城冷启动工况 A 下无历史先验，初始化为均匀分布 $1/N$）；$c_v, c_p$ 为按城市规模设定的固定归一化常数。将所有 $N$ 个片区的局部特征与 4 维全局状态 $\mathbf{g}_t = \left[\frac{1}{M}\sum_{i=1}^N \text{idle}_t(i),\; \sin\frac{2\pi\text{slot}_t}{48},\; \cos\frac{2\pi\text{slot}_t}{48},\; \sin\frac{2\pi\text{dow}_t}{7}\right]^\top$ 拼接，形成总维度为 $6N+4$ 的状态向量 $s_t$（8 区城市为 52 维，纽约 31 区为 190 维）。
+
+\subsubsection{离散重部署动作空间 $\mathcal{A}$ 与硬性留守安全掩码 $\mathcal{M}(s_t)$}
+在每个 30 分钟决策时刻，调度中心可选择保持现有布防（$a_t = 0$，即 No-op），或者从某一调出区 $u$ 抽调 1 辆空闲车前置增援至目标区 $v$（$u \neq v$）。因此，标准扁平离散动作空间的基数为：
+\begin{equation}
+|\mathcal{A}| = N(N-1) + 1.
+\label{eq:act_space}
+\end{equation}
+当 $N=8$ 时，$|\mathcal{A}| = 57$；而当分区细化至纽约官方 $N=31$ 个调度区时，$|\mathcal{A}|$ 按平方级骤增至 \textbf{931 维}。
+
+为绝对杜绝跨区调车人为抽空本地应急力量而引发的“防务真空”，本文在动作空间上施加硬性留守安全掩码 $\mathcal{M}_t \in \{0,1\}^{|\mathcal{A}|}$，强制要求任何被抽调车辆的源区 $u$ 在调出 1 辆车后，仍必须至少保留 1 辆空闲待命车（即 $\text{idle}_t(u) \ge 2$）：
+\begin{equation}
+\mathcal{M}_t(a) = \begin{cases}
+1, & a = 0\;\text{（保持原位永远合法）}, \\
+\mathbb{I}\!\left(\text{idle}_t(u) \ge 2\right), & a = (u, v),\; u \neq v.
+\end{cases}
+\label{eq:mask}
+\end{equation}
+若某次调车在无掩码状态下强行从 $\text{idle}_t(u) = 1$ 的片区抽走最后 1 辆空闲车，则记为一次\textbf{防区抽空安全违规（Safety Violation）}。
+
+\subsubsection{连续时间精确派单状态转移 $\mathcal{P}$ 与复合运营奖励 $\mathcal{R}$}
+若调度器执行跨区调车 $a_t = (u,v)$，系统立即从区域 $u$ 选取 1 辆空闲车 $k$，将其驻守位置更新为 $z_k \leftarrow v$，并计入跨区在途不可用时间 $t^{\text{free}}_k \leftarrow t_{\min} + \alpha_{\text{reloc}} D_{uv}$（标准单车模式取 $\alpha_{\text{reloc}} = 0.7$，多车压力压测取真实 $\alpha_{\text{reloc}} = 1.0$），期间该车辆无法接单。
+
+随后，在连续时间窗口 $[30t, 30(t+1))$ 内，所有真实应急事件 $e = (t_e, z_e) \in \mathcal{E}_t$ 按精确到达时间戳 $t_e$ 依次触发微观派单：系统遍历全城 $M$ 辆车，选择预计最快抵达现场的车辆 $k^* = \arg\min_{k} \left(\max(t_e, t^{\text{free}}_k) + D_{z_k, z_e}\right)$ 执行救援，该事件的真实响应时间为：
+\begin{equation}
+\tau_e = \max\!\left(t_e, t^{\text{free}}_{k^*}\right) + D_{z_{k^*}, z_e} - t_e.
+\label{eq:resp_time}
+\end{equation}
+完成现场急救与医院转运（服务周期 $T_{\text{svc}}$，双北/台北取 34 分钟，纽约取 35 分钟）后，动态驻防模式下车辆于事发区 $z_e$ 就地释放待命（$z_{k^*} \leftarrow z_e,\; t^{\text{free}}_{k^*} \leftarrow t_e + \tau_e + T_{\text{svc}}$）；而在传统“完单返站（Reactive Return-Home）”模式下，车辆还需额外耗费返站时间 $0.4 D_{z_e, h_{k^*}}$ 驶回原属固定站点 $h_{k^*}$。
+
+为在训练阶段直接对齐式~\eqref{eq:comp_cost} 的统一优化目标，单步奖励函数同时纳入真实响应延迟、超 10 分钟违约惩罚与显式空驶惩罚（折扣因子 $\gamma = 0.98$）：
+\begin{equation}
+r_t = -\frac{1}{100}\sum_{e\in\mathcal{E}_t}\Big(\tau_e + 2.0\,\mathbb{I}(\tau_e > 10)\Big) - \beta\,\mathbb{I}(a_t \neq 0),
+\label{eq:reward}
+\end{equation}
+其中 $\beta \ge 0$ 为显式空驶惩罚系数（节能克制档取 $\beta = 0.05$，高运力极速档取 $\beta = 0$）。由此，上游需求感知的校准精度与下游安全策略的克制调度完全统一在同一张状态—动作—回报闭环之中，共同服务于式~\eqref{eq:comp_cost} 所刻画的端到端应急响应与运营效率目标。
