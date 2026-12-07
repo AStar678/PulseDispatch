@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
@@ -335,7 +335,7 @@
     </div>
   </header>
 
-  <!-- 视图一：实时指挥大屏 -->
+  视图一：实时指挥大屏
   <main class="workspace" id="liveView">
     <section class="map-stage">
       <div id="leafletMap"></div>
@@ -381,9 +381,9 @@
       </div>
     </section>
 
-    <!-- 右侧实时监控与决策抽屉 -->
+    右侧实时监控与决策抽屉
     <aside class="ops-panel">
-      <!-- 模拟实时智能调度建议卡片 -->
+      模拟实时智能调度建议卡片
       <div class="advice-card" id="adviceCard">
         <div class="advice-head">
           <span class="advice-badge calm" id="adviceBadge">● 实时调度建议</span>
@@ -396,6 +396,7 @@
           <button class="ctrl-btn primary" id="adoptAdviceBtn" style="padding:4px 10px;display:none;" onclick="adoptCurrentAdvice()">✓ 采纳并下发指令</button>
         </div>
       </div>
+
 
       <div class="kpi-grid">
         <div class="kpi-card">
@@ -483,8 +484,8 @@
     </aside>
   </main>
 
-  <!-- 视图二：五大核心成绩总览（跨城零样本迁移 -> 低耗零违规安全调度） -->
-  <section class="analytics-view" id="fiveView">
+  视图二：五大核心成绩总览（跨城零样本迁移 -> 低耗零违规安全调度） -->
+  <!-- <section class="analytics-view" id="fiveView">
     <div class="panel-card" style="border-color:rgba(16,185,129,0.35);">
       <div class="panel-head">
         <span style="font-size:15px;color:#34d399;">脉动智调 · 五大核心硬核成绩实测看板（2024 全年严格盲测）</span>
@@ -521,10 +522,10 @@
         </table>
       </div>
     </div>
-  </section>
+  </section> -->
 
   <!-- 视图三：2024 全年策略评估 -->
-  <section class="analytics-view" id="benchView">
+  <!-- <section class="analytics-view" id="benchView">
     <div class="panel-card">
       <div class="panel-head">
         <span style="font-size:15px;">2024 全年盲测策略对比汇总（17,568 步 · 30 分钟决策粒度）</span>
@@ -555,9 +556,9 @@
         <div id="barMoves"></div>
       </div>
     </div>
-  </section>
+  </section> -->
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<!-- <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="./demo_data.js"></script>
 <script>
 let DATA = window.DEMO_DATA || {};
@@ -1356,5 +1357,2280 @@ async function bootstrap() {
 
 bootstrap();
 </script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>脉动智调 v2.0 · 跨城可迁移城市应急智能调度指挥中心</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b1120;
+      --panel-bg: rgba(15, 23, 42, 0.85);
+      --panel-bg-strong: rgba(13, 20, 38, 0.94);
+      --panel-border: rgba(96, 165, 250, 0.24);
+      --panel-glow: 0 12px 32px rgba(2, 6, 23, 0.62), inset 0 1px 0 rgba(148, 163, 184, 0.12);
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --text-dim: #64748b;
+      --accent-blue: #60a5fa;
+      --accent-cyan: #38bdf8;
+      --accent-purple: #a855f7;
+      --accent-indigo: #6366f1;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --rail-w: 316px;
+      --header-h: 62px;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .command-center-page {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0d1526;
+    }
+
+    /* Fullscreen Map Stage */
+    .map-stage { position: absolute; inset: 0; z-index: 1; }
+
+    #leafletMap {
+      width: 100%;
+      height: 100%;
+      background: #141c24;
+    }
+
+    #leafletMap.terrain-dark-mode .leaflet-tile-pane {
+      filter: invert(90%) hue-rotate(188deg) brightness(0.66) contrast(1.18) saturate(1.3);
+    }
+
+    #leafletMap.dark-gray-mode .leaflet-tile-pane {
+      filter: brightness(0.95) contrast(1.08);
+    }
+
+    .map-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.02) 42%, rgba(7, 11, 22, 0.58) 100%),
+        linear-gradient(180deg, rgba(8, 13, 28, 0.8) 0%, rgba(8, 13, 28, 0) 14%, rgba(8, 13, 28, 0) 86%, rgba(8, 13, 28, 0.74) 100%);
+    }
+
+    .map-grid-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.14;
+      background-image:
+        linear-gradient(rgba(96, 165, 250, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(96, 165, 250, 0.18) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Top Floating Command Header */
+    .command-header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      z-index: 22;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 16px;
+      background: linear-gradient(180deg, rgba(9, 14, 28, 0.95) 0%, rgba(9, 14, 28, 0.76) 75%, rgba(9, 14, 28, 0) 100%);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.18);
+      backdrop-filter: blur(8px);
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-time { display: flex; flex-direction: column; line-height: 1.15; }
+
+    .clock-digits {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .clock-date {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .city-switcher {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      border-radius: 9px;
+    }
+
+    .city-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .city-btn:hover { color: var(--text-main); }
+    .city-btn.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(99, 102, 241, 0.92));
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.4);
+    }
+
+    .header-center { display: flex; align-items: center; gap: 12px; text-align: center; }
+
+    .title-wing {
+      width: 44px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85));
+      position: relative;
+    }
+    .title-wing.right { background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), transparent); }
+    .title-wing::after {
+      content: "";
+      position: absolute;
+      top: -3px; right: -4px;
+      width: 7px; height: 7px;
+      transform: rotate(45deg);
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+    .title-wing.right::after { right: auto; left: -4px; }
+
+    .center-title h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      background: linear-gradient(180deg, #ffffff 10%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .center-title .subtitle {
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: rgba(148, 163, 184, 0.82);
+      margin-top: 2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+    }
+
+    .header-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .header-chip-btn.standalone {
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text-main);
+    }
+
+    .header-chip-btn:hover { color: #fff; background: rgba(30, 41, 59, 0.85); }
+    .header-chip-btn.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(99, 102, 241, 0.9));
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    .header-chip-btn.five-tab.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(168, 85, 247, 0.92));
+    }
+
+    .telemetry-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      font-size: 11px;
+      color: #d1fae5;
+      white-space: nowrap;
+    }
+
+    .telemetry-badge.cold {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
+
+    .telemetry-badge.surge {
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+    }
+
+    .dot-pulse {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Floating Side Rails */
+    .side-rail {
+      position: absolute;
+      top: calc(var(--header-h) + 12px);
+      bottom: 16px;
+      width: var(--rail-w);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .left-rail { left: 14px; }
+    .right-rail { right: 14px; width: 348px; }
+    .left-rail.is-collapsed { transform: translateX(calc(-100% - 16px)); }
+    .right-rail.is-collapsed { transform: translateX(calc(100% + 16px)); }
+
+    .rail-toggle {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 54px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg-strong);
+      color: #cbd5e1;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.55);
+      transition: all 0.18s ease;
+    }
+
+    .rail-toggle:hover { color: #fff; border-color: var(--accent-cyan); background: rgba(30, 41, 59, 0.96); }
+    .left-toggle { right: -25px; border-left: none; border-radius: 0 8px 8px 0; }
+    .right-toggle { left: -25px; border-right: none; border-radius: 8px 0 0 8px; }
+
+    /* HUD Glass Panels */
+    .hud-panel {
+      pointer-events: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--panel-glow);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hud-panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.78), rgba(168, 85, 247, 0.45), transparent);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .panel-title .bar {
+      width: 3px;
+      height: 13px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--accent-cyan), var(--accent-purple));
+    }
+
+    .panel-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .panel-tag:hover { border-color: var(--accent-cyan); color: #fff; }
+
+    .panel-body {
+      padding: 9px 13px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Semi-Circle Gauge */
+    .gauge-panel { flex: 1 1 0; min-height: 0; }
+    .gauge-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
+    .semi-gauge-svg { width: 100%; max-width: 232px; height: auto; overflow: visible; }
+    .gauge-arc { fill: none; stroke-width: 22; cursor: pointer; transition: opacity 0.2s, stroke-width 0.2s; }
+    .gauge-arc:hover { stroke-width: 25; filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.55)); }
+    .gauge-arc.dimmed { opacity: 0.26; }
+    .gauge-center-num { fill: #ffffff; font-size: 27px; font-weight: 700; text-anchor: middle; }
+    .gauge-center-lbl { fill: #94a3b8; font-size: 11px; text-anchor: middle; }
+    .gauge-center-hint { fill: #64748b; font-size: 9.5px; text-anchor: middle; }
+
+    .gauge-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px 10px;
+      margin-top: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #cbd5e1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .legend-item:hover, .legend-item.selected { background: rgba(96, 165, 250, 0.16); color: #fff; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    /* Compact 4-KPI Strip (upgraded with 传统返站 & 比规则省%) */
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .kpi-mini-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .kpi-mini-label { font-size: 10px; color: var(--text-sub); }
+    .kpi-mini-val { font-size: 13px; font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+    .kpi-mini-val.good { color: var(--accent-green); }
+    .kpi-mini-val.cyan { color: var(--accent-cyan); }
+    .kpi-mini-sub { font-size: 9.5px; color: #7dd3fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Right Panels */
+    .right-top-panel { flex: 1.52 1 0; min-height: 0; }
+    .right-bottom-panel { flex: 0.92 1 0; min-height: 0; }
+
+    .search-row { display: flex; gap: 6px; }
+    .search-input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-indigo); }
+
+    .btn-query {
+      border: none;
+      border-radius: 8px;
+      padding: 0 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Live Parameter & v2.0 Stress-Test Control Box */
+    .ctrl-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(96, 165, 250, 0.2);
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .ctrl-label { color: var(--text-sub); white-space: nowrap; }
+    .algo-pills { display: flex; gap: 4px; }
+    .algo-pill {
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-sub);
+      font-size: 10.5px;
+      padding: 2.5px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .algo-pill.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-cyan);
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .fleet-slider { flex: 1; accent-color: #6366f1; cursor: pointer; }
+
+    .switch-wrap { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .switch-track {
+      width: 32px; height: 17px;
+      border-radius: 999px;
+      background: #334155;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .switch-track.on { background: linear-gradient(90deg, #10b981, #38bdf8); }
+    .switch-thumb {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .switch-track.on .switch-thumb { transform: translateX(15px); }
+
+    /* v2.0 Stress-Test Checkboxes (Cold Start + 4.5x Surge) */
+    .stress-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.16);
+    }
+
+    .stress-chk-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.78);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .stress-chk-label.cold { color: #7dd3fc; }
+    .stress-chk-label.cold.checked {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+
+    .stress-chk-label.surge { color: #fcd34d; }
+    .stress-chk-label.surge.checked {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.16);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.22);
+    }
+
+    .stress-chk-label input { accent-color: currentColor; cursor: pointer; }
+
+    .match-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-sub); }
+
+    .scroll-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 3px;
+    }
+    .scroll-list::-webkit-scrollbar { width: 4px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 4px; }
+
+    .incident-card {
+      background: rgba(20, 30, 52, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .incident-card:hover, .incident-card.active {
+      border-color: rgba(96, 165, 250, 0.65);
+      background: rgba(30, 45, 78, 0.88);
+    }
+    .incident-card.surge-card {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(54, 38, 16, 0.55);
+    }
+
+    .inc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .inc-id { font-size: 11px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #e2e8f0; }
+    .inc-badges { display: flex; align-items: center; gap: 4px; }
+
+    .badge { font-size: 10px; padding: 1.5px 6px; border-radius: 5px; font-weight: 600; white-space: nowrap; }
+    .badge-high { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-surge { background: rgba(239, 68, 68, 0.25); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.7); }
+    .badge-active { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-wait { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .badge-done { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+
+    .inc-title { font-size: 12px; font-weight: 500; color: #f1f5f9; margin-bottom: 2px; }
+    .inc-sub { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-sub); }
+
+    .sparkline-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .sparkline-head { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-sub); margin-bottom: 3px; }
+
+    /* Bottom Status & Replay Pill */
+    .map-status-strip {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: rgba(11, 18, 34, 0.9);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(12px);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .strip-divider { width: 1px; height: 14px; background: rgba(148, 163, 184, 0.24); }
+    .strip-val { color: #fff; font-weight: 700; margin-left: 3px; font-variant-numeric: tabular-nums; }
+    .replay-btn {
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .replay-range { width: 88px; accent-color: #38bdf8; cursor: pointer; }
+
+    /* Detail Drawer */
+    .detail-drawer {
+      position: absolute;
+      top: calc(var(--header-h) + 12px);
+      right: 14px;
+      bottom: 16px;
+      width: 360px;
+      z-index: 30;
+      background: rgba(12, 19, 36, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(calc(100% + 24px));
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .detail-drawer.open { transform: translateX(0); }
+    .drawer-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .drawer-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kv-box { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 8px; padding: 8px 10px; }
+    .kv-k { font-size: 11px; color: var(--text-sub); }
+    .kv-v { font-size: 14px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+    .rationale-box { background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.26); border-radius: 9px; padding: 10px 12px; font-size: 12px; line-height: 1.55; color: #e2e8f0; }
+    .btn-primary-full {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Fullscreen Overlays: #fiveView & #benchOverlay (Redesigned Sci-Fi Bento Dashboard) */
+    .full-overlay {
+      position: absolute;
+      inset: calc(var(--header-h) + 10px) 16px 14px;
+      z-index: 25;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 86% 84%, rgba(168, 85, 247, 0.12), transparent 38%),
+        rgba(8, 14, 28, 0.96);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      border-radius: 16px;
+      backdrop-filter: blur(22px);
+      padding: 16px 20px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(148, 163, 184, 0.14);
+    }
+    .full-overlay.visible { display: flex; }
+
+    .chart-box {
+      position: relative;
+      height: 196px;
+      width: 100%;
+    }
+
+    .chart-box-tall {
+      position: relative;
+      height: 224px;
+      width: 100%;
+    }
+
+    .metric-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .metric-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      color: #cbd5e1;
+    }
+
+    .metric-pill strong { color: #38bdf8; }
+    .metric-pill.emerald strong { color: #34d399; }
+    .metric-pill.amber strong { color: #fbbf24; }
+
+    .compare-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .cbar-item {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 9px;
+      padding: 8px 11px;
+    }
+
+    .cbar-item.winner {
+      border-color: rgba(56, 189, 248, 0.58);
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.1));
+    }
+
+    .cbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .cbar-name { font-weight: 600; color: #f1f5f9; }
+    .cbar-nums { font-size: 11.5px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+    .cbar-nums strong { color: #34d399; }
+
+    .cbar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.65);
+      overflow: hidden;
+    }
+
+    .cbar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+    }
+
+    .cbar-fill.bad { background: linear-gradient(90deg, #f87171, #fb923c); }
+    .cbar-fill.win { background: linear-gradient(90deg, #10b981, #38bdf8); }
+
+    .bench-city-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+    }
+
+    .bench-city-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .bench-city-btn.active {
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+    }
+
+    .bench-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bench-charts-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .overlay-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .source-hint {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    /* Five Core Results Hero Grid (5 cols) */
+    .five-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .five-hero-card {
+      background: linear-gradient(160deg, rgba(22, 35, 64, 0.92), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 11px;
+      padding: 12px 13px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .five-hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+    }
+
+    .five-hero-tag { font-size: 11px; color: #94a3b8; font-weight: 600; }
+    .five-hero-val {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 5px 0 4px;
+      background: linear-gradient(90deg, #e0f2fe, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    .five-hero-sub { font-size: 11px; color: #cbd5e1; line-height: 1.35; }
+
+    /* 2x2 Detailed Benchmark Grid */
+    .five-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .five-card {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .five-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .five-card-title .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .bench-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .bench-table th, .bench-table td {
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+    }
+    .bench-table th {
+      color: var(--accent-cyan);
+      font-weight: 600;
+      background: rgba(30, 41, 59, 0.62);
+      font-size: 11.5px;
+    }
+    .bench-table tr.row-highlight {
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .bench-table tr.row-highlight td {
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .val-win { color: #34d399; font-weight: 700; }
+    .val-bad { color: #fca5a5; }
+
+    .log-item {
+      background: rgba(20, 31, 54, 0.78);
+      border-left: 3px solid #38bdf8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .log-item.amber { border-left-color: #fbbf24; }
+    .log-item.emerald { border-left-color: #34d399; }
+    .log-item strong { color: #7dd3fc; }
+    .log-item.amber strong { color: #fcd34d; }
+    .log-item.emerald strong { color: #6ee7b7; }
+
+    .bench-bar-track {
+      width: 140px; height: 8px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.7);
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .bench-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #a855f7); }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: calc(var(--header-h) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 40;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.92);
+      color: #022c22;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* PulseDispatch Signature Map Zone HUD Cards */
+    .zone-card-marker { background: transparent !important; border: none !important; }
+    .zone-card-marker:hover, .zone-card-marker.is-selected { z-index: 900 !important; }
+
+    .zone-hud-card {
+      position: relative;
+      min-width: 108px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(20, 31, 52, 0.92);
+      border: 1.5px solid #67e8f9;
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.65), 0 0 10px rgba(103, 232, 249, 0.16);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+    }
+
+    .zone-hud-card:hover, .zone-hud-card.selected {
+      transform: translate(-50%, -54%) scale(1.05);
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.8), 0 0 16px rgba(56, 189, 248, 0.42);
+    }
+
+    .zone-hud-card.has-alert {
+      border-color: #f87171;
+      background: rgba(34, 22, 34, 0.94);
+      box-shadow: 0 6px 22px rgba(239, 68, 68, 0.34);
+    }
+
+    .zone-hud-card.is-surge {
+      border-color: #fbbf24;
+      background: rgba(54, 34, 14, 0.95);
+      box-shadow: 0 6px 24px rgba(251, 191, 36, 0.45);
+    }
+
+    .zone-hud-card.has-alert::before,
+    .zone-hud-card.is-surge::before {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 82px; height: 82px;
+      margin-left: -41px; margin-top: -41px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.42) 0%, rgba(239, 68, 68, 0) 70%);
+      z-index: -1;
+      pointer-events: none;
+      animation: alertRadar 2s infinite ease-out;
+    }
+
+    .zone-hud-card.is-surge::before {
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(251, 191, 36, 0) 70%);
+    }
+
+    @keyframes alertRadar {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    .zone-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+    .zone-card-name { font-size: 12.5px; font-weight: 700; color: #f8fafc; }
+    .zone-alert-pill { font-size: 10px; font-weight: 700; padding: 1.5px 6px; border-radius: 999px; background: #ef4444; color: #fff; }
+    .zone-alert-pill.surge { background: #f59e0b; color: #1e1b4b; }
+    .zone-card-meta { display: flex; align-items: center; gap: 7px; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .zone-amb { color: #34d399; font-weight: 700; }
+    .zone-pred { color: #94a3b8; }
+
+    @media (max-width: 1120px) {
+      .five-hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .five-detail-grid { grid-template-columns: 1fr; }
+      .title-wing { display: none; }
+    }
+
+    @media (max-width: 860px) {
+      .header-left .city-switcher { display: none; }
+      .five-hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="command-center-page">
+    <!-- 1. Fullscreen Map Stage -->
+    <div class="map-stage">
+      <div id="leafletMap"></div>
+      <div class="map-vignette"></div>
+      <div class="map-grid-overlay"></div>
+    </div>
+
+    <!-- 2. Top Floating Command Header (with v2.0 #tabFive) -->
+    <header class="command-header">
+      <div class="header-left">
+        <div class="header-time">
+          <div class="clock-digits" id="clockTime">20:29:04</div>
+          <div class="clock-date" id="clockDate">2026/12/06 · 星期日</div>
+        </div>
+        <div class="city-switcher" id="citySwitcher">
+          <button class="city-btn active" data-city="shuangbei">双北 8区</button>
+          <button class="city-btn" data-city="sf">旧金山 8区</button>
+          <button class="city-btn" data-city="tw">台湾全岛</button>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="title-wing"></div>
+        <div class="center-title">
+          <h1>脉动智调 · 应急调度指挥中心</h1>
+          <div class="subtitle">PULSEDISPATCH v2.0 CROSS-CITY TRANSFER &amp; COMMAND CENTER</div>
+        </div>
+        <div class="title-wing right"></div>
+      </div>
+
+      <div class="header-right">
+        <button class="header-chip-btn standalone" id="basemapToggleBtn" title="切换地图底图风格">暗夜地形</button>
+        <div class="view-switch">
+          <button class="header-chip-btn active" id="tabLive">实时指挥</button>
+          <button class="header-chip-btn five-tab" id="tabFive">五大核心成绩</button>
+          <button class="header-chip-btn" id="tabBench">全年评估</button>
+        </div>
+        <div class="telemetry-badge" id="engineBadge">
+          <span class="dot-pulse"></span>
+          <span id="weightHint">4.67ms · 直连</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3. Left Floating Collapsible Rail -->
+    <aside class="side-rail left-rail" id="leftRail">
+      <button class="rail-toggle left-toggle" id="leftToggleBtn" title="收起/展开左侧面板">«</button>
+
+      <section class="hud-panel gauge-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="bar"></span>预测场景风险分布</div>
+          <button class="panel-tag" id="resetRiskFilterBtn">全部数据</button>
+        </div>
+        <div class="panel-body" style="flex:1; justify-content:center;">
+          <div class="gauge-wrap">
+            <svg class="semi-gauge-svg" viewBox="0 0 240 140" id="riskGaugeSvg"></svg>
+            <div class="gauge-legend" id="riskGaugeLegend"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hud-panel gauge-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="bar"></span>调度响应阶段与核心对比</div>
+          <button class="panel-tag" id="resetStageFilterBtn">全部数据</button>
+        </div>
+        <div class="panel-body" style="flex:1; justify-content:space-between;">
+          <div class="gauge-wrap">
+            <svg class="semi-gauge-svg" viewBox="0 0 240 140" id="stageGaugeSvg"></svg>
+            <div class="gauge-legend" id="stageGaugeLegend"></div>
+          </div>
+          <!-- Upgraded v2.0 KPI strip: 智能 vs 传统返站 + 比规则省空驶% -->
+          <div class="kpi-mini-grid">
+            <div class="kpi-mini-card">
+              <div class="kpi-mini-top">
+                <span class="kpi-mini-label">均响 (智能/返站)</span>
+                <span class="kpi-mini-val cyan" id="kpiResp">20.95m</span>
+              </div>
+              <div class="kpi-mini-sub" id="kpiRespSub">优于传统返站 20.2%</div>
+            </div>
+            <div class="kpi-mini-card">
+              <div class="kpi-mini-top">
+                <span class="kpi-mini-label">累计调车</span>
+                <span class="kpi-mini-val good" id="kpiMoves">2,236 次</span>
+              </div>
+              <div class="kpi-mini-sub" id="kpiMovesSub">比规则省 75.5%</div>
+            </div>
+            <div class="kpi-mini-card">
+              <div class="kpi-mini-top">
+                <span class="kpi-mini-label">防区抽空违规</span>
+                <span class="kpi-mini-val good" id="kpiMask">0 次</span>
+              </div>
+              <div class="kpi-mini-sub">硬安全掩码 100% 锁定</div>
+            </div>
+            <div class="kpi-mini-card">
+              <div class="kpi-mini-top">
+                <span class="kpi-mini-label">DA-TTA</span>
+                <span class="kpi-mini-val good" id="kpiTta">在线校准</span>
+              </div>
+              <div class="kpi-mini-sub" id="kpiTtaSub">BiasRatio 0.9946</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 4. Right Floating Collapsible Rail -->
+    <aside class="side-rail right-rail" id="rightRail">
+      <button class="rail-toggle right-toggle" id="rightToggleBtn" title="收起/展开右侧面板">»</button>
+
+      <section class="hud-panel right-top-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="bar"></span>智能调度查询与压测控参</div>
+          <button class="panel-tag" id="refreshSimBtn">重置推演</button>
+        </div>
+        <div class="panel-body" style="flex:1; min-height:0;">
+          <div class="search-row">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索区域、任务号、应急类型..." />
+            <button class="btn-query" id="searchBtn">查询</button>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-row">
+              <span class="ctrl-label">调度策略</span>
+              <div class="algo-pills" id="algoPills">
+                <button class="algo-pill active" data-algo="ppo">MaskablePPO</button>
+                <button class="algo-pill" data-algo="greedy">传统规则</button>
+                <button class="algo-pill" data-algo="static">传统返站</button>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label">可用车队 <strong id="fleetCountText" style="color:#fff;">14</strong> 辆</span>
+              <input type="range" class="fleet-slider" id="fleetSlider" min="8" max="24" step="2" value="14" />
+              <div class="switch-wrap" id="ttaToggleWrap" title="开关因果在线测试时适应 (DA-TTA)">
+                <span class="ctrl-label">DA-TTA</span>
+                <div class="switch-track on" id="ttaTrack"><div class="switch-thumb"></div></div>
+              </div>
+            </div>
+            <!-- v2.0 Stress-Test Checkboxes -->
+            <div class="stress-row">
+              <label class="stress-chk-label cold" id="coldStartLabel" title="0天目标城历史占比，均匀驻防起步">
+                <input type="checkbox" id="coldStartChk" />
+                <span>跨城冷启动</span>
+              </label>
+              <label class="stress-chk-label surge" id="surgeLabel" title="向非中心区注入4.5倍突发热点涌浪">
+                <input type="checkbox" id="surgeChk" />
+                <span>4.5×突发涌浪</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="match-meta">
+            <span id="matchCountText">匹配 8 / 8 条热点预测</span>
+            <span id="activeFilterText" style="color:#38bdf8;">当前：全部</span>
+          </div>
+
+          <div class="scroll-list" id="incidentList"></div>
+        </div>
+      </section>
+
+      <section class="hud-panel right-bottom-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="bar"></span>调度任务历史与需求趋势</div>
+          <span class="panel-tag" id="taskCountBadge">4 条</span>
+        </div>
+        <div class="panel-body" style="flex:1; min-height:0;">
+          <div class="sparkline-box">
+            <div class="sparkline-head">
+              <span>STCountNet + DA-TTA 未来 30m 曲线</span>
+              <span style="color:#38bdf8;" id="trendPeakText">峰值：三重区 / 板桥区</span>
+            </div>
+            <svg id="trendSvg" viewBox="0 0 300 44" width="100%" height="40"></svg>
+          </div>
+          <div class="scroll-list" id="taskHistoryList"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 5. Bottom Floating Status & Timeline Replay Strip -->
+    <div class="map-status-strip">
+      <span style="display:inline-flex;align-items:center;gap:6px;">
+        <span class="dot-pulse"></span>
+        <span>实时数据同步</span>
+      </span>
+      <span class="strip-divider"></span>
+      <span>地图分区<span class="strip-val" id="stripHotspots">8</span></span>
+      <span>调度任务<span class="strip-val" id="stripTasks">4</span></span>
+      <span class="strip-divider"></span>
+      <button class="replay-btn" id="replayPlayBtn">▶ 回放</button>
+      <input type="range" class="replay-range" id="replaySlider" min="0" max="23" value="20" />
+      <span id="replaySlotText" style="font-variant-numeric:tabular-nums;color:#7dd3fc;">20:00</span>
+    </div>
+
+    <!-- 6. Detail Slide-out Drawer -->
+    <aside class="detail-drawer" id="detailDrawer">
+      <div class="panel-head">
+        <div class="panel-title"><span class="bar"></span>调度指令与模型推理详情</div>
+        <button class="panel-tag" id="closeDrawerBtn">关闭 ✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+
+    <!-- 7. Upgraded Visual Bento Dashboard: Five Core Results (#fiveView) -->
+    <section class="full-overlay" id="fiveView">
+      <div class="overlay-head">
+        <div>
+          <h2 style="font-size:18px;font-weight:700;color:#f8fafc;">脉动智调 · 五大核心硬核成绩可视化看板 (2024 全年严格盲测)</h2>
+          <p style="font-size:12px;color:#94a3b8;margin-top:3px;">4 座城市 740 万+ 真实事件实测：跨城零样本迁移、4.5× 突发涌浪追踪、纽约 31 区大考与空驶压降全景。</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="source-hint" id="fiveSourceHint">数据源：本地 7 份真实实验 JSON</span>
+          <button class="header-chip-btn standalone" id="closeFiveBtn">返回实时指挥大厅</button>
+        </div>
+      </div>
+
+      <div class="five-hero-grid" id="fiveHeroGrid"></div>
+
+      <div class="five-detail-grid" style="flex:1;">
+        <!-- Card 1: Interactive Grouped Bar Chart for Cross-City Zero-Shot + Surge -->
+        <div class="five-card">
+          <div class="five-card-title"><span class="dot"></span>成绩一 &amp; 三：跨城零样本迁移与 4.5× 突发涌浪预测 R² 对比</div>
+          <div class="chart-box"><canvas id="fiveChartCross"></canvas></div>
+          <div class="metric-pill-row">
+            <span class="metric-pill">旧金山→双北 <strong>0.516 (+34.1%)</strong></span>
+            <span class="metric-pill">双北→台北 <strong>0.293 (+187%)</strong></span>
+            <span class="metric-pill amber">4.5×突发涌浪 <strong>0.071 → 0.250 (+251%)</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 2: Visual Progress Bars for Cross-City Cold-Start E2E -->
+        <div class="five-card">
+          <div class="five-card-title"><span class="dot" style="background:#34d399;box-shadow:0 0 8px #34d399;"></span>成绩二：跨城零样本冷启动端到端联动（旧金山 → 双北 14 车）</div>
+          <div class="compare-bars" id="fiveColdBars"></div>
+        </div>
+
+        <!-- Card 3: Interactive Horizontal Bar Chart for Operational Efficiency & AI Comparison -->
+        <div class="five-card">
+          <div class="five-card-title"><span class="dot" style="background:#fbbf24;box-shadow:0 0 8px #fbbf24;"></span>成绩四：单次调车边际效率（每千次重调度省时）与同类 AI 对比</div>
+          <div class="chart-box"><canvas id="fiveChartEff"></canvas></div>
+          <div class="metric-pill-row">
+            <span class="metric-pill">纽约 160 车 <strong>41.57分 (快 1.55~3.94分)</strong></span>
+            <span class="metric-pill emerald">防区抽空违规 <strong>18,802 → 0 次</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 4: Visual Empty-Redeploy Reduction Comparison -->
+        <div class="five-card">
+          <div class="five-card-title"><span class="dot" style="background:#a855f7;box-shadow:0 0 8px #a855f7;"></span>成绩五：跨城空驶大幅压降与纽约极端过载表现</div>
+          <div class="chart-box"><canvas id="fiveChartMoves"></canvas></div>
+          <div class="metric-pill-row">
+            <span class="metric-pill emerald">双北 14 车 <strong>-75.5% 空驶 / -13.7% 代价</strong></span>
+            <span class="metric-pill emerald">纽约 160 车 <strong>-88.8% (年省 8,300+ 次)</strong></span>
+            <span class="metric-pill amber">纽约 140 车过载 <strong>快规则 37.5 分钟</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Upgraded Visual Annual Strategy Benchmark Overlay (#benchOverlay) -->
+    <section class="full-overlay" id="benchOverlay">
+      <div class="overlay-head">
+        <div>
+          <h2 style="font-size:18px;font-weight:700;color:#f8fafc;">全年策略评估可视化对照（2024 全年严格盲测）</h2>
+          <p style="font-size:12px;color:#94a3b8;margin-top:3px;">按城市切换查看响应时间、跨区空驶调动与硬安全约束的完整基线对比。</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="bench-city-tabs" id="benchCityTabs">
+            <button class="bench-city-btn active" data-bcity="shuangbei">双北 14车</button>
+            <button class="bench-city-btn" data-bcity="sf">旧金山 20车</button>
+            <button class="bench-city-btn" data-bcity="taipei">台北市 8区</button>
+            <button class="bench-city-btn" data-bcity="nyc">纽约 31区 180车</button>
+          </div>
+          <button class="header-chip-btn standalone" id="closeBenchBtn">返回实时指挥大厅</button>
+        </div>
+      </div>
+
+      <div class="bench-kpi-row" id="benchKpiRow"></div>
+
+      <div class="bench-charts-row">
+        <div class="five-card">
+          <div class="five-card-title"><span class="dot"></span>平均响应时间对比（分钟，越低越快）</div>
+          <div class="chart-box-tall"><canvas id="benchChartResp"></canvas></div>
+        </div>
+        <div class="five-card">
+          <div class="five-card-title"><span class="dot" style="background:#a855f7;box-shadow:0 0 8px #a855f7;"></span>全年跨区空驶调车次数对比（次/年，越少越省）</div>
+          <div class="chart-box-tall"><canvas id="benchChartMoves"></canvas></div>
+        </div>
+      </div>
+
+      <div class="five-card">
+        <div class="five-card-title"><span class="dot" style="background:#34d399;box-shadow:0 0 8px #34d399;"></span>当前城市完整策略明细表</div>
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>策略方案</th>
+              <th>平均响应</th>
+              <th>P90 尾部延迟</th>
+              <th>全年跨区调车</th>
+              <th>综合表现</th>
+            </tr>
+          </thead>
+          <tbody id="benchTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="toast" id="toastBox"></div>
+  </div>
+
+  <script>
+    (function () {
+      const CITY_DATA = {
+        shuangbei: {
+          name: "双北 8区",
+          center: [25.068, 121.615],
+          zoom: 10.6,
+          peakZone: "三重区 / 板桥区",
+          surgeZoneId: "PD20261203-08",
+          baseResp: 20.95,
+          returnHomeResp: 26.26,
+          ppoMoves: 2236,
+          heurMoves: 9110,
+          incidents: [
+            { id: "PD20261203-01", zone: "三重区", type: "高危急诊警情", risk: "high", stage: "active", alerts: 2, cars: 3, pred: 1.8, lat: 25.072, lng: 121.488, unit: "救护车 A-04", time: "20:18", addr: "重新路四段桥头枢纽", drift: "+0.18", maskReason: "满足跨区最小留守车辆 ≥2 约束，优先从板桥站点前移 1 辆支援三重。" },
+            { id: "PD20261203-02", zone: "板桥区", type: "交通碰撞呼救", risk: "high", stage: "active", alerts: 1, cars: 4, pred: 1.2, lat: 25.018, lng: 121.452, unit: "救护车 A-11", time: "20:14", addr: "板桥车站周边主干道", drift: "+0.12", maskReason: "STCountNet 预测未来 30min 需求抬升，维持 4 辆主力备勤。" },
+            { id: "PD20261203-03", zone: "内湖区", type: "科技园区急诊", risk: "high", stage: "wait", alerts: 1, cars: 2, pred: 0.9, lat: 25.078, lng: 121.592, unit: "待指派", time: "20:09", addr: "瑞光路内湖科技园区", drift: "+0.21", maskReason: "DA-TTA 检测到晚高峰漂移，建议从松山区调派 1 辆补位。" },
+            { id: "PD20261203-04", zone: "松山区", type: "常规应急呼救", risk: "med", stage: "active", alerts: 0, cars: 2, pred: 0.4, lat: 25.048, lng: 121.558, unit: "救护车 B-02", time: "19:58", addr: "南京东路五段枢纽", drift: "+0.05", maskReason: "常规响应区间，维持本区 2 辆驻守覆盖。" },
+            { id: "PD20261203-05", zone: "中和区", type: "常规应急呼救", risk: "med", stage: "wait", alerts: 0, cars: 3, pred: 0.5, lat: 24.996, lng: 121.515, unit: "待指派", time: "19:52", addr: "景平路中正路口", drift: "+0.08", maskReason: "保持机动备勤状态，兼顾板桥与土城南侧支援。" },
+            { id: "PD20261203-06", zone: "土城区", type: "常规应急呼救", risk: "med", stage: "done", alerts: 0, cars: 1, pred: 0.2, lat: 24.962, lng: 121.438, unit: "救护车 A-07", time: "19:41", addr: "金城路二段沿线", drift: "+0.03", maskReason: "已完成现场处置，车辆回归待命池。" },
+            { id: "PD20261203-07", zone: "淡水区", type: "低频平稳监测", risk: "med", stage: "done", alerts: 0, cars: 1, pred: 0.1, lat: 25.172, lng: 121.448, unit: "救护车 C-01", time: "19:35", addr: "中正东路淡水捷运站", drift: "+0.02", maskReason: "北海岸走廊需求平稳，维持最小留守 1 辆。" },
+            { id: "PD20261203-08", zone: "瑞芳区", type: "山区巡护监测", risk: "med", stage: "done", alerts: 0, cars: 0, pred: 0.2, lat: 25.095, lng: 121.815, unit: "联动备勤", time: "19:22", addr: "瑞芳明灯路三段", drift: "+0.01", maskReason: "常规低需求非中心区；开启 4.5×突发涌浪时将作为冲击目标区测试 DA-TTA 追踪能力。" }
+          ],
+          stations: [[25.018, 121.452], [25.048, 121.558], [24.996, 121.515], [25.072, 121.488]]
+        },
+        sf: {
+          name: "旧金山 8区",
+          center: [37.757, -122.449],
+          zoom: 12,
+          peakZone: "Mission / SoMa",
+          surgeZoneId: "SF20261203-04",
+          baseResp: 16.23,
+          returnHomeResp: 24.99,
+          ppoMoves: 6327,
+          heurMoves: 8577,
+          incidents: [
+            { id: "SF20261203-01", zone: "SoMa 核心区", type: "高危急诊需求", risk: "high", stage: "active", alerts: 2, cars: 4, pred: 10.2, lat: 37.778, lng: -122.405, unit: "EMS-14", time: "20:21", addr: "Market St & 6th St", drift: "+0.22", maskReason: "DA-TTA 捕获晚间商圈波动，优先从 Civic Center 前置 2 辆。" },
+            { id: "SF20261203-02", zone: "Mission 区", type: "交通碰撞呼救", risk: "high", stage: "active", alerts: 1, cars: 3, pred: 8.7, lat: 37.759, lng: -122.419, unit: "EMS-08", time: "20:15", addr: "16th St & Valencia St", drift: "+0.14", maskReason: "高密度街区，动作掩码锁定最短可达路径。" },
+            { id: "SF20261203-03", zone: "Tenderloin", type: "高危急诊需求", risk: "high", stage: "wait", alerts: 1, cars: 3, pred: 9.1, lat: 37.784, lng: -122.414, unit: "待指派", time: "20:08", addr: "Eddy St & Jones St", drift: "+0.25", maskReason: "预测频次持续高位，建议执行跨区再平衡。" },
+            { id: "SF20261203-04", zone: "Sunset 西区", type: "常规应急呼救", risk: "med", stage: "done", alerts: 0, cars: 2, pred: 2.1, lat: 37.754, lng: -122.494, unit: "EMS-21", time: "19:50", addr: "Irving St & 19th Ave", drift: "+0.02", maskReason: "低均值非中心区，开启 4.5×突发涌浪时自动注入突发热点冲击。" },
+            { id: "SF20261203-05", zone: "Bayview", type: "交通碰撞呼救", risk: "high", stage: "wait", alerts: 1, cars: 2, pred: 6.4, lat: 37.731, lng: -122.391, unit: "待指派", time: "19:44", addr: "3rd St & Evans Ave", drift: "+0.11", maskReason: "高速公路出口热点，建议提前预置车辆。" },
+            { id: "SF20261203-06", zone: "Richmond", type: "常规应急呼救", risk: "med", stage: "active", alerts: 0, cars: 2, pred: 4.1, lat: 37.780, lng: -122.482, unit: "EMS-19", time: "19:33", addr: "Geary Blvd & 10th Ave", drift: "+0.04", maskReason: "平稳时段，保持原驻点待命。" }
+          ],
+          stations: [[37.775, -122.425], [37.748, -122.435], [37.768, -122.470]]
+        },
+        tw: {
+          name: "台湾全岛",
+          center: [23.600, 120.768],
+          zoom: 8,
+          peakZone: "北部 / 中部都会圈",
+          surgeZoneId: "TW20261203-05",
+          baseResp: 7.08,
+          returnHomeResp: 8.10,
+          ppoMoves: 4636,
+          heurMoves: 5170,
+          incidents: [
+            { id: "TW20261203-01", zone: "北部都会圈", type: "高危急诊需求", risk: "high", stage: "active", alerts: 2, cars: 5, pred: 14.5, lat: 25.033, lng: 121.517, unit: "区域梯队 N-01", time: "20:20", addr: "台北—新北核心走廊", drift: "+0.19", maskReason: "全岛最高需求权重区，保持 35% 机动储备。" },
+            { id: "TW20261203-02", zone: "台中都会区", type: "交通碰撞呼救", risk: "high", stage: "active", alerts: 1, cars: 3, pred: 9.8, lat: 24.147, lng: 120.673, unit: "区域梯队 C-03", time: "20:11", addr: "台湾大道干线节点", drift: "+0.13", maskReason: "STCountNet 预测晚间返程高峰，提前前置运力。" },
+            { id: "TW20261203-03", zone: "高雄港区", type: "高危急诊需求", risk: "high", stage: "wait", alerts: 1, cars: 3, pred: 8.9, lat: 22.627, lng: 120.301, unit: "待指派", time: "20:03", addr: "前镇—苓雅应急枢纽", drift: "+0.17", maskReason: "建议从台南南侧联合支援 1 组机动单元。" },
+            { id: "TW20261203-04", zone: "桃园航空城", type: "常规应急呼救", risk: "med", stage: "active", alerts: 0, cars: 2, pred: 6.2, lat: 24.993, lng: 121.301, unit: "区域梯队 N-06", time: "19:49", addr: "中坜交流道周边", drift: "+0.06", maskReason: "维持区域均衡部署。" },
+            { id: "TW20261203-05", zone: "台南城区", type: "常规应急呼救", risk: "med", stage: "done", alerts: 0, cars: 2, pred: 3.1, lat: 22.999, lng: 120.227, unit: "区域梯队 S-02", time: "19:30", addr: "永康—东区主干道", drift: "+0.04", maskReason: "平稳低需求区，支持 4.5×突发涌浪压力测试。" }
+          ],
+          stations: [[24.98, 121.45], [24.12, 120.65], [22.75, 120.32]]
+        }
+      };
+
+      const FIVE_HERO_DATA = [
+        { tag: "成绩一 · 跨城预测", val: "+14.4% ~ +187%", sub: "零样本反超顶刊与7天微调" },
+        { tag: "成绩二 · 端到端冷启动", val: "快 2.65 分钟", sub: "空驶降 75.1%，追平三年上限" },
+        { tag: "成绩三 · 突发涌浪追踪", val: "准度 +251%", sub: "4.5倍热点冲击翻 3.5 倍" },
+        { tag: "成绩四 · 胜同类AI派车", val: "快 1.55~3.94分", sub: "防区抽空违规 18,802 → 0" },
+        { tag: "成绩五 · 压降空驶内耗", val: "空驶 -75.5%~-89%", sub: "纽约年省 8,300+ 次空驶" }
+      ];
+
+      const state = {
+        city: "shuangbei",
+        algo: "ppo",
+        fleet: 14,
+        tta: true,
+        coldStart: false,
+        surgeMode: false,
+        riskFilter: null,
+        stageFilter: null,
+        searchQuery: "",
+        basemap: "terrain",
+        activeView: "live",
+        leftCollapsed: false,
+        rightCollapsed: false,
+        replayHour: 20,
+        replayPlaying: false,
+        replayTimer: null,
+        selectedId: null,
+        tasks: [
+          { id: "TASK20261206-885", title: "三重区 · 救护车跨区前移", zone: "板桥 → 三重", status: "active", time: "20:18" },
+          { id: "TASK20261206-796", title: "土城区 · 常规呼救闭环", zone: "土城站点", status: "done", time: "19:41" },
+          { id: "TASK20261206-741", title: "内湖区 · DA-TTA 漂移补位", zone: "松山 → 内湖", status: "active", time: "20:09" },
+          { id: "TASK20261206-690", title: "淡水区 · 低频平稳巡护", zone: "淡水站点", status: "done", time: "19:35" }
+        ]
+      };
+
+      // --- 1. Leaflet Map ---
+      const map = L.map("leafletMap", {
+        center: CITY_DATA.shuangbei.center,
+        zoom: CITY_DATA.shuangbei.zoom,
+        zoomSnap: 0.2,
+        zoomControl: false,
+        attributionControl: false
+      });
+
+      const terrainTiles = L.tileLayer("https://server.arcgisonline.com/arcgis/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 });
+      const darkTiles = L.tileLayer("https://server.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 });
+      const darkRefTiles = L.tileLayer("https://server.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 });
+      const lightTiles = L.tileLayer("https://server.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 });
+      const lightRefTiles = L.tileLayer("https://server.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 });
+
+      document.getElementById("leafletMap").classList.add("terrain-dark-mode");
+      terrainTiles.addTo(map);
+
+      const markerLayer = L.layerGroup().addTo(map);
+      const routeLayer = L.layerGroup().addTo(map);
+
+      // --- 2. Live Clock ---
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        const days = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+        document.getElementById("clockTime").textContent = `${hh}:${mm}:${ss}`;
+        document.getElementById("clockDate").textContent =
+          `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")} · ${days[now.getDay()]}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // --- 3. Render Visual Five Core Results View (#fiveView with Chart.js) ---
+      const chartInstances = {};
+      const BENCH_CITY_DATA = {
+        shuangbei: {
+          kpis: [
+            { tag: "最优平均响应", val: "20.95 分", sub: "优于传统返站 20.2% (省 5.31分)" },
+            { tag: "P90 尾部延迟", val: "44.44 分", sub: "全策略最优 (返站为 62.26分)" },
+            { tag: "全年跨区调车", val: "2,236 次", sub: "较传统规则大幅压缩 -75.5%" },
+            { tag: "防区抽空违规", val: "0 次", sub: "硬安全动作掩码 100% 锁定" }
+          ],
+          rows: [
+            { name: "MaskablePPO + DA-TTA（本系统）", resp: 20.95, p90: "44.44 分", moves: 2236, note: "均响 / P90 最优 · 空驶 -75.5%", win: true },
+            { name: "脉动智调零样本冷启动（旧金山→双北）", resp: 20.95, p90: "44.43 分", moves: 2242, note: "0 天目标城历史追平三年上限", win: false },
+            { name: "Heuristic_DATTA（传统规则+校准）", resp: 21.00, p90: "44.84 分", moves: 9110, note: "空驶调度开销极高", win: false },
+            { name: "Static_Proportional（静态驻防）", resp: 21.82, p90: "45.95 分", moves: 0, note: "无法应对高峰动态波动", win: false },
+            { name: "Reactive_ReturnHome（传统返站）", resp: 26.26, p90: "62.26 分", moves: 0, note: "空返延迟严重", win: false }
+          ]
+        },
+        sf: {
+          kpis: [
+            { tag: "平均响应时间", val: "16.23 分", sub: "优于传统返站 35.1% (省 8.76分)" },
+            { tag: "P90 尾部延迟", val: "33.17 分", sub: "全策略最优 · 中位仅 7.41分" },
+            { tag: "全年跨区调车", val: "6,327 次", sub: "较传统规则压降 -26.2%" },
+            { tag: "预测决定系数 R²", val: "0.9098", sub: "DA-TTA 总量比 0.9946" }
+          ],
+          rows: [
+            { name: "MaskablePPO + DA-TTA（本系统）", resp: 16.23, p90: "33.17 分", moves: 6327, note: "P90 最优 · 调车降 26.2%", win: true },
+            { name: "Heuristic_DATTA（传统规则+校准）", resp: 16.17, p90: "33.21 分", moves: 8577, note: "高频调动消耗车队运力", win: false },
+            { name: "Heuristic_WeekdaySlot", resp: 16.17, p90: "33.20 分", moves: 8752, note: "无在线漂移适应", win: false },
+            { name: "Static_Proportional（静态驻防）", resp: 16.30, p90: "33.40 分", moves: 0, note: "静态配比基线", win: false },
+            { name: "Reactive_ReturnHome（传统返站）", resp: 24.99, p90: "58.66 分", moves: 0, note: "传统返站延迟最高", win: false }
+          ]
+        },
+        taipei: {
+          kpis: [
+            { tag: "平均响应时间", val: "7.08 分", sub: "高密度城区极速响应" },
+            { tag: ">10m 超时率", val: "15.61%", sub: "全策略最低 (返站 23.27%)" },
+            { tag: "全年跨区调车", val: "4,636 次", sub: "较传统规则减少 -10.3%" },
+            { tag: "2h 预测 R²", val: "0.3388", sub: "RMSE 0.825 并列最优" }
+          ],
+          rows: [
+            { name: "MaskablePPO + DA-TTA（本系统）", resp: 7.08, p90: "11.43 分", moves: 4636, note: ">10m 超时率 15.61% 全场最低", win: true },
+            { name: "Heuristic_DATTA（传统规则+校准）", resp: 7.05, p90: "11.43 分", moves: 5170, note: "超时率 15.89%", win: false },
+            { name: "Heuristic_WeekdaySlot", resp: 7.09, p90: "11.43 分", moves: 4974, note: "超时率 16.20%", win: false },
+            { name: "Static_Equal（静态均分）", resp: 7.46, p90: "11.46 分", moves: 0, note: "超时率 18.60%", win: false },
+            { name: "Reactive_ReturnHome（传统返站）", resp: 8.10, p90: "15.68 分", moves: 0, note: "超时率 23.27%", win: false }
+          ]
+        },
+        nyc: {
+          kpis: [
+            { tag: "纽约 31区 均响", val: "42.45 分", sub: "931 维高维动作稳健超越静态" },
+            { tag: "全年跨区调车", val: "1,045 次", sub: "比规则 9,322 次大降 -88.8%" },
+            { tag: "防区抽空违规", val: "0 次", sub: "无锁 RL 年违规 18,802 次" },
+            { tag: "单次效率优势", val: "+0.201", sub: "min/1k 重调度领跑全基线" }
+          ],
+          rows: [
+            { name: "MaskablePPO 完整版（本系统）", resp: 42.45, p90: "931 动作", moves: 1045, note: "0 违规 · 空驶降 88.8%", win: true },
+            { name: "Heuristic + DA-TTA（传统规则）", resp: 41.42, p90: "931 动作", moves: 9322, note: "年省 8,300+ 次空驶对比基线", win: false },
+            { name: "Static Proportional（静态驻防）", resp: 42.66, p90: "-", moves: 0, note: "无跨区协同", win: false },
+            { name: "PPO (有 Mask, 无 BC)", resp: 42.80, p90: "931 动作", moves: 9708, note: "缺少行为克隆热启动低效", win: false },
+            { name: "PPO (无 Mask, 无 BC)", resp: 44.21, p90: "931 动作", moves: 10171, note: "高维失稳且违规搬空防区", win: false }
+          ]
+        }
+      };
+
+      let activeBenchCity = "shuangbei";
+
+      function destroyChart(key) {
+        if (chartInstances[key]) {
+          chartInstances[key].destroy();
+          delete chartInstances[key];
+        }
+      }
+
+      function renderFiveResults() {
+        document.getElementById("fiveHeroGrid").innerHTML = FIVE_HERO_DATA.map((c) => `
+          <div class="five-hero-card">
+            <div class="five-hero-tag">${c.tag}</div>
+            <div class="five-hero-val">${c.val}</div>
+            <div class="five-hero-sub">${c.sub}</div>
+          </div>
+        `).join("");
+
+        // Card 2: Visual Progress Bars for Cross-City Cold-Start E2E
+        const coldRows = [
+          { name: "脉动智调零样本闭环（本文）", resp: "20.95 分", moves: "2,242 次 (-75.1%)", pct: 98, cls: "win", winner: true },
+          { name: "同城 3 年全量满级上限", resp: "20.95 分", moves: "2,236 次 (理论上限)", pct: 99, cls: "win", winner: false },
+          { name: "启发式 + 大模型架构零样本", resp: "21.41 分", moves: "9,020 次 (空驶过高)", pct: 74, cls: "", winner: false },
+          { name: "冷启动均匀驻防（不调车）", resp: "21.83 分", moves: "0 次 (响应较慢)", pct: 64, cls: "", winner: false },
+          { name: "启发式 + 无校准冻结（负迁移）", resp: "23.60 分", moves: "7,919 次 (均响恶化)", pct: 42, cls: "bad", winner: false }
+        ];
+        document.getElementById("fiveColdBars").innerHTML = coldRows.map((r) => `
+          <div class="cbar-item ${r.winner ? "winner" : ""}">
+            <div class="cbar-top">
+              <span class="cbar-name">${r.name}</span>
+              <span class="cbar-nums">均响 <strong>${r.resp}</strong> · ${r.moves}</span>
+            </div>
+            <div class="cbar-track"><div class="cbar-fill ${r.cls}" style="width:${r.pct}%;"></div></div>
+          </div>
+        `).join("");
+
+        if (typeof Chart === "undefined") return;
+        const axisColor = "#94a3b8";
+        const gridColor = "rgba(148, 163, 184, 0.12)";
+
+        destroyChart("fiveCross");
+        chartInstances.fiveCross = new Chart(document.getElementById("fiveChartCross"), {
+          type: "bar",
+          data: {
+            labels: ["旧金山→双北", "旧金山→台北", "双北→台北", "4.5×突发涌浪"],
+            datasets: [
+              { label: "图神经网络", data: [0.385, 0.090, 0.131, 0.071], backgroundColor: "rgba(99, 102, 241, 0.72)", borderRadius: 5 },
+              { label: "大模型架构", data: [0.430, 0.094, 0.102, 0.071], backgroundColor: "rgba(168, 85, 247, 0.72)", borderRadius: 5 },
+              { label: "本文 DA-TTA 零样本", data: [0.516, 0.181, 0.293, 0.250], backgroundColor: "#38bdf8", borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: axisColor, font: { size: 11 } }, grid: { display: false } },
+              y: { ticks: { color: axisColor, font: { size: 10.5 } }, grid: { color: gridColor } }
+            }
+          }
+        });
+
+        destroyChart("fiveEff");
+        chartInstances.fiveEff = new Chart(document.getElementById("fiveChartEff"), {
+          type: "bar",
+          data: {
+            labels: ["MaskablePPO", "MCLP-Greedy", "BC-Only", "Heuristic+TTA", "Lagrangian", "Masked-DQN"],
+            datasets: [
+              { label: "双北 14车 (min/1k)", data: [0.370, 0.144, 0.102, 0.087, 0.0, -0.042], backgroundColor: "#38bdf8", borderRadius: 4 },
+              { label: "纽约 180车 (min/1k)", data: [0.201, 0.131, 0.078, 0.132, 0.0, -0.047], backgroundColor: "#a855f7", borderRadius: 4 }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: axisColor, font: { size: 10 } }, grid: { color: gridColor } },
+              y: { ticks: { color: "#e2e8f0", font: { size: 10.5 } }, grid: { display: false } }
+            }
+          }
+        });
+
+        destroyChart("fiveMoves");
+        chartInstances.fiveMoves = new Chart(document.getElementById("fiveChartMoves"), {
+          type: "bar",
+          data: {
+            labels: ["双北 14车", "旧金山 20车", "纽约 160车 (31区)"],
+            datasets: [
+              { label: "传统规则调车", data: [9109, 8577, 9332], backgroundColor: "rgba(248, 113, 113, 0.72)", borderRadius: 5 },
+              { label: "运筹覆盖调车", data: [5855, 7200, 9513], backgroundColor: "rgba(251, 191, 36, 0.72)", borderRadius: 5 },
+              { label: "本文方案调车", data: [2236, 6327, 1045], backgroundColor: "#34d399", borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: axisColor, font: { size: 11 } }, grid: { display: false } },
+              y: { ticks: { color: axisColor, font: { size: 10 } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // --- 4. Semi-Circle Gauge Renderer ---
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = (angleDeg * Math.PI) / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function describeArc(cx, cy, r, startAngle, endAngle) {
+        const start = polarToCartesian(cx, cy, r, startAngle);
+        const end = polarToCartesian(cx, cy, r, endAngle);
+        const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+        return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+      }
+
+      function renderSemiGauge(svgId, legendId, items, totalLabel, activeKey, onSelect) {
+        const svg = document.getElementById(svgId);
+        const legend = document.getElementById(legendId);
+        const total = items.reduce((s, x) => s + x.value, 0);
+        const cx = 120, cy = 112, r = 80;
+
+        let svgHtml = `<path d="${describeArc(cx, cy, r, 180, 360)}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="22" />`;
+        let cursor = 180;
+        items.forEach((item) => {
+          const ratio = total > 0 ? item.value / total : 0;
+          const sweep = Math.max(ratio * 180, item.value > 0 ? 6 : 0);
+          const end = Math.min(360, cursor + sweep - 1.5);
+          if (item.value > 0 && end > cursor) {
+            const dimmed = activeKey && activeKey !== item.key ? "dimmed" : "";
+            svgHtml += `<path class="gauge-arc ${dimmed}" data-key="${item.key}" d="${describeArc(cx, cy, r, cursor, end)}" stroke="${item.color}" />`;
+          }
+          cursor += sweep;
+        });
+
+        svgHtml += `
+          <text x="${cx}" y="${cy - 22}" class="gauge-center-num">${total}</text>
+          <text x="${cx}" y="${cy - 4}" class="gauge-center-lbl">${totalLabel}</text>
+          <text x="${cx}" y="${cy + 13}" class="gauge-center-hint">点击扇区联动 · 再次点击取消</text>
+        `;
+        svg.innerHTML = svgHtml;
+
+        legend.innerHTML = items.map((item) => `
+          <span class="legend-item ${activeKey === item.key ? "selected" : ""}" data-key="${item.key}">
+            <span class="legend-dot" style="background:${item.color};"></span>
+            <span>${item.label} <strong>${item.value}</strong></span>
+          </span>
+        `).join("");
+
+        svg.querySelectorAll(".gauge-arc").forEach((el) => el.addEventListener("click", () => onSelect(el.dataset.key)));
+        legend.querySelectorAll(".legend-item").forEach((el) => el.addEventListener("click", () => onSelect(el.dataset.key)));
+      }
+
+      // --- 5. Dynamic Incidents (reacts to Cold Start & 4.5x Surge Mode) ---
+      function getCityIncidents() {
+        const cfg = CITY_DATA[state.city];
+        const count = cfg.incidents.length;
+        const uniformCars = Math.max(1, Math.round(state.fleet / count));
+        return cfg.incidents.map((raw) => {
+          const isSurgeTarget = state.surgeMode && raw.id === cfg.surgeZoneId;
+          const cars = state.coldStart ? uniformCars : Math.max(0, Math.round(raw.cars * (state.fleet / 14)));
+          const pred = isSurgeTarget ? Number((Math.max(raw.pred, 0.8) * 4.5).toFixed(1)) : raw.pred;
+          const alerts = isSurgeTarget ? 4 : raw.alerts;
+          const risk = isSurgeTarget ? "high" : raw.risk;
+          const stage = isSurgeTarget ? "active" : raw.stage;
+          const type = isSurgeTarget ? "4.5× 突发热点涌浪" : raw.type;
+          return { ...raw, cars, pred, alerts, risk, stage, type, isSurgeTarget };
+        });
+      }
+
+      function getFilteredIncidents(allCity) {
+        return allCity.filter((item) => {
+          if (state.riskFilter && item.risk !== state.riskFilter) return false;
+          if (state.stageFilter && item.stage !== state.stageFilter) return false;
+          if (state.searchQuery) {
+            const q = state.searchQuery.toLowerCase();
+            if (!`${item.id} ${item.zone} ${item.type} ${item.addr}`.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      // --- 6. Render Map Zone HUD Cards ---
+      function renderMap(incidents) {
+        markerLayer.clearLayers();
+        routeLayer.clearLayers();
+        const stations = CITY_DATA[state.city].stations;
+
+        incidents.forEach((item, idx) => {
+          const hasAlert = item.alerts > 0 && item.stage !== "done";
+          const isSelected = state.selectedId === item.id;
+          const cardCls = item.isSurgeTarget ? "is-surge" : (hasAlert ? "has-alert" : "");
+          const pillHtml = item.isSurgeTarget
+            ? `<span class="zone-alert-pill surge">4.5×涌浪</span>`
+            : (hasAlert ? `<span class="zone-alert-pill">警情 ${item.alerts}</span>` : "");
+
+          const cardHtml = `
+            <div class="zone-hud-card ${cardCls} ${isSelected ? "selected" : ""}">
+              <div class="zone-card-top">
+                <span class="zone-card-name">${item.zone}</span>
+                ${pillHtml}
+              </div>
+              <div class="zone-card-meta">
+                <span class="zone-amb">🚑 ${item.cars}辆</span>
+                <span class="zone-pred">预测 ${Number(item.pred).toFixed(1)}</span>
+              </div>
+            </div>
+          `;
+
+          const icon = L.divIcon({
+            className: `zone-card-marker ${isSelected ? "is-selected" : ""}`,
+            html: cardHtml,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          });
+
+          const marker = L.marker([item.lat, item.lng], {
+            icon,
+            zIndexOffset: item.isSurgeTarget ? 600 : (hasAlert ? 300 : (isSelected ? 500 : 100))
+          }).addTo(markerLayer);
+          marker.on("click", () => openDrawer(item));
+
+          if (hasAlert || item.isSurgeTarget) {
+            const st = stations[(idx + 1) % stations.length];
+            const routeColor = item.isSurgeTarget ? "#fbbf24" : (state.algo === "ppo" ? "#38bdf8" : (state.algo === "greedy" ? "#fbbf24" : "#94a3b8"));
+            L.polyline([st, [item.lat, item.lng]], {
+              color: routeColor,
+              weight: item.isSurgeTarget ? 3 : 2.3,
+              dashArray: "6 6",
+              opacity: 0.88
+            }).addTo(routeLayer);
+          }
+        });
+      }
+
+      // --- 7. Render KPIs (v2.0 传统返站 & 比规则省%), Sparkline, Lists ---
+      function renderSparkline() {
+        const svg = document.getElementById("trendSvg");
+        const pts = [];
+        for (let i = 0; i < 12; i++) {
+          const x = 8 + (i / 11) * 284;
+          const surgeBump = state.surgeMode && i >= 7 ? -13 : 0;
+          const base = 24 + Math.sin((i + state.replayHour * 0.4) * 0.65) * 9 + (state.tta ? -2 : 3) + surgeBump;
+          const y = Math.max(5, Math.min(38, base));
+          pts.push([x, y]);
+        }
+        const strokeCol = state.surgeMode ? "#fbbf24" : "#38bdf8";
+        const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+        const areaD = `${pathD} L292,41 L8,41 Z`;
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="${areaD}" fill="url(#sparkGrad)" />
+          <path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="2" />
+          ${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="#f8fafc" />`).join("")}
+        `;
+      }
+
+      function renderAll() {
+        const cfg = CITY_DATA[state.city];
+        const allCity = getCityIncidents();
+        const filtered = getFilteredIncidents(allCity);
+
+        const highCount = allCity.filter((x) => x.risk === "high").length;
+        const medCount = allCity.filter((x) => x.risk === "med").length;
+        renderSemiGauge(
+          "riskGaugeSvg", "riskGaugeLegend",
+          [
+            { key: "high", label: "高危热点", value: highCount, color: state.surgeMode ? "#fbbf24" : "#60a5fa" },
+            { key: "med", label: "中低风险", value: medCount, color: "#a855f7" }
+          ],
+          "预测总量", state.riskFilter,
+          (key) => { state.riskFilter = state.riskFilter === key ? null : key; renderAll(); }
+        );
+
+        const activeCount = allCity.filter((x) => x.stage === "active").length;
+        const waitCount = allCity.filter((x) => x.stage === "wait").length;
+        const doneCount = allCity.filter((x) => x.stage === "done").length;
+        renderSemiGauge(
+          "stageGaugeSvg", "stageGaugeLegend",
+          [
+            { key: "active", label: "调度中", value: activeCount, color: "#60a5fa" },
+            { key: "wait", label: "待指派", value: waitCount, color: "#a855f7" },
+            { key: "done", label: "已闭环", value: doneCount, color: "#6ee7b7" }
+          ],
+          "流程总量", state.stageFilter,
+          (key) => { state.stageFilter = state.stageFilter === key ? null : key; renderAll(); }
+        );
+
+        // Compute v2.0 metrics vs 传统返站 & 启发式规则
+        const algoDelta = state.algo === "ppo" ? 0 : (state.algo === "greedy" ? 0.35 : (cfg.returnHomeResp - cfg.baseResp));
+        const ttaDelta = state.tta ? 0 : (state.surgeMode ? 2.65 : 0.62);
+        const surgeDelta = state.surgeMode ? (state.tta ? 0.45 : 2.1) : 0;
+        const resp = Math.max(5.5, cfg.baseResp + algoDelta + ttaDelta + surgeDelta + (14 - state.fleet) * 0.14);
+        const retHome = cfg.returnHomeResp + (state.surgeMode ? 2.4 : 0);
+        const savePct = Math.max(0, ((retHome - resp) / retHome) * 100).toFixed(1);
+        const saveMin = Math.max(0, retHome - resp).toFixed(2);
+
+        const moves = state.algo === "static" ? 0 : (state.algo === "greedy" ? cfg.heurMoves : Math.round(cfg.ppoMoves * (state.coldStart ? 1.003 : 1)));
+        const saveMovesPct = state.algo === "ppo" ? (((cfg.heurMoves - moves) / cfg.heurMoves) * 100).toFixed(1) : "0.0";
+
+        document.getElementById("kpiResp").textContent = `${resp.toFixed(2)}m`;
+        document.getElementById("kpiRespSub").textContent = state.algo === "static"
+          ? `当前为传统返站基线`
+          : `优于传统返站 ${savePct}% (省 ${saveMin}分)`;
+        document.getElementById("kpiMoves").textContent = `${moves.toLocaleString()} 次`;
+        document.getElementById("kpiMovesSub").textContent = state.algo === "ppo"
+          ? `比规则省 ${saveMovesPct}%`
+          : (state.algo === "static" ? "不执行跨区调车" : "传统规则基线");
+        document.getElementById("kpiMask").textContent = state.algo === "ppo" ? "0 次" : "无锁";
+        document.getElementById("kpiTta").textContent = state.tta ? "在线校准" : "已冻结";
+        document.getElementById("kpiTtaSub").textContent = state.surgeMode
+          ? (state.tta ? "涌浪准度 +251%" : "无校准滞后")
+          : (state.tta ? "BiasRatio 0.9946" : "BiasRatio 0.9722");
+
+        // Top #weightHint badge (mirrors v2.0 backend status)
+        const badge = document.getElementById("engineBadge");
+        const hintEl = document.getElementById("weightHint");
+        badge.classList.remove("cold", "surge");
+        if (state.surgeMode && state.coldStart) {
+          badge.classList.add("surge");
+          hintEl.textContent = "冷启动 + 4.5×涌浪推演";
+        } else if (state.surgeMode) {
+          badge.classList.add("surge");
+          hintEl.textContent = "4.5×涌浪推演";
+        } else if (state.coldStart) {
+          badge.classList.add("cold");
+          hintEl.textContent = "跨城冷启动";
+        } else {
+          hintEl.textContent = "4.67ms · 直连";
+        }
+
+        document.getElementById("trendPeakText").textContent = state.surgeMode
+          ? `涌浪冲击：${allCity.find((x) => x.isSurgeTarget)?.zone || cfg.peakZone}`
+          : `峰值：${cfg.peakZone}`;
+
+        document.getElementById("matchCountText").textContent = `匹配 ${filtered.length} / ${allCity.length} 条热点预测`;
+        const filterParts = [];
+        if (state.riskFilter) filterParts.push(state.riskFilter === "high" ? "高危热点" : "中低风险");
+        if (state.stageFilter) filterParts.push({ active: "调度中", wait: "待指派", done: "已闭环" }[state.stageFilter]);
+        document.getElementById("activeFilterText").textContent = `当前：${filterParts.length ? filterParts.join(" + ") : "全部"}`;
+
+        const listEl = document.getElementById("incidentList");
+        listEl.innerHTML = filtered.map((item) => {
+          const stMap = { active: ["调度中", "badge-active"], wait: ["待指派", "badge-wait"], done: ["已闭环", "badge-done"] };
+          const [stLabel, stCls] = stMap[item.stage];
+          const rkBadge = item.isSurgeTarget
+            ? `<span class="badge badge-surge">4.5×涌浪</span>`
+            : `<span class="badge ${item.risk === "high" ? "badge-high" : "badge-active"}">${item.risk === "high" ? "高" : "中"}</span>`;
+          return `
+            <div class="incident-card ${state.selectedId === item.id ? "active" : ""} ${item.isSurgeTarget ? "surge-card" : ""}" data-id="${item.id}">
+              <div class="inc-top">
+                <span class="inc-id">${item.id}</span>
+                <div class="inc-badges">${rkBadge}<span class="badge ${stCls}">${stLabel}</span></div>
+              </div>
+              <div class="inc-title">${item.zone} · ${item.type}（预测 ${item.pred} / 🚑${item.cars}辆）</div>
+              <div class="inc-sub"><span>📍 ${item.addr}</span><span>${item.time}</span></div>
+            </div>
+          `;
+        }).join("") || `<div style="text-align:center;color:#64748b;padding:24px 0;font-size:12px;">当前筛选条件下无匹配热点</div>`;
+
+        listEl.querySelectorAll(".incident-card").forEach((el) => {
+          el.addEventListener("click", () => {
+            const target = allCity.find((x) => x.id === el.dataset.id);
+            if (target) {
+              map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), 12.2), { duration: 0.65 });
+              openDrawer(target);
+            }
+          });
+        });
+
+        document.getElementById("taskCountBadge").textContent = `${state.tasks.length} 条`;
+        document.getElementById("stripHotspots").textContent = filtered.length;
+        document.getElementById("stripTasks").textContent = state.tasks.length;
+        document.getElementById("taskHistoryList").innerHTML = state.tasks.map((t) => `
+          <div class="incident-card" style="padding:7px 10px;">
+            <div class="inc-top">
+              <span class="inc-id">${t.id}</span>
+              <span class="badge ${t.status === "done" ? "badge-done" : "badge-active"}">${t.status === "done" ? "已完成" : "调度中"}</span>
+            </div>
+            <div class="inc-title" style="font-size:12px;">${t.title}</div>
+            <div class="inc-sub"><span>${t.zone}</span><span>${t.time}</span></div>
+          </div>
+        `).join("");
+
+        renderSparkline();
+        renderMap(filtered);
+        renderBenchmarkTable();
+      }
+
+      function renderBenchmarkTable() {
+        const data = BENCH_CITY_DATA[activeBenchCity];
+        document.getElementById("benchKpiRow").innerHTML = data.kpis.map((k) => `
+          <div class="five-hero-card">
+            <div class="five-hero-tag">${k.tag}</div>
+            <div class="five-hero-val">${k.val}</div>
+            <div class="five-hero-sub">${k.sub}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("benchTableBody").innerHTML = data.rows.map((r) => `
+          <tr class="${r.win ? "row-highlight" : ""}">
+            <td>${r.name}</td>
+            <td class="${r.win ? "val-win" : ""}">${r.resp.toFixed(2)} 分</td>
+            <td>${r.p90}</td>
+            <td class="${r.win ? "val-win" : ""}">${r.moves.toLocaleString()} 次</td>
+            <td>${r.note}</td>
+          </tr>
+        `).join("");
+
+        if (typeof Chart === "undefined") return;
+        const labels = data.rows.map((r) => r.name.split("（")[0]);
+        const axisColor = "#94a3b8";
+        const gridColor = "rgba(148, 163, 184, 0.12)";
+
+        destroyChart("benchResp");
+        chartInstances.benchResp = new Chart(document.getElementById("benchChartResp"), {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [{
+              label: "平均响应 (分钟)",
+              data: data.rows.map((r) => r.resp),
+              backgroundColor: data.rows.map((r) => r.win ? "#38bdf8" : "rgba(99, 102, 241, 0.58)"),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: axisColor, font: { size: 10.5 } }, grid: { display: false } },
+              y: { ticks: { color: axisColor, font: { size: 10.5 } }, grid: { color: gridColor } }
+            }
+          }
+        });
+
+        destroyChart("benchMoves");
+        chartInstances.benchMoves = new Chart(document.getElementById("benchChartMoves"), {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [{
+              label: "全年调车次数",
+              data: data.rows.map((r) => r.moves),
+              backgroundColor: data.rows.map((r) => r.win ? "#34d399" : "rgba(168, 85, 247, 0.62)"),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: axisColor, font: { size: 10.5 } }, grid: { display: false } },
+              y: { ticks: { color: axisColor, font: { size: 10.5 } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // --- 8. Detail Drawer ---
+      function openDrawer(item) {
+        state.selectedId = item.id;
+        const drawer = document.getElementById("detailDrawer");
+        document.getElementById("drawerBody").innerHTML = `
+          <div>
+            <div style="font-size:11px;color:#38bdf8;font-family:monospace;">${item.id}</div>
+            <h3 style="font-size:16px;margin-top:3px;">${item.zone} · ${item.type}</h3>
+            <p style="font-size:12px;color:#94a3b8;margin-top:2px;">📍 ${item.addr}</p>
+          </div>
+          <div class="drawer-kv">
+            <div class="kv-box"><div class="kv-k">STCountNet 预测需求</div><div class="kv-v" style="color:#38bdf8;">${item.pred} 次/30m</div></div>
+            <div class="kv-box"><div class="kv-k">区域驻守车数</div><div class="kv-v" style="color:#34d399;">🚑 ${item.cars} 辆</div></div>
+            <div class="kv-box"><div class="kv-k">DA-TTA 漂移跟踪</div><div class="kv-v" style="color:#fbbf24;">${item.isSurgeTarget ? "+4.5× 涌浪" : item.drift}</div></div>
+            <div class="kv-box"><div class="kv-k">当前模式</div><div class="kv-v">${state.coldStart ? "跨城冷启动" : "实时直连"}</div></div>
+          </div>
+          <div class="rationale-box">
+            <strong style="color:#7dd3fc;">MaskablePPO 硬安全掩码决策依据：</strong><br/>
+            ${item.maskReason}
+          </div>
+          <button class="btn-primary-full" id="confirmDispatchBtn">
+            ${item.stage === "done" ? "重新复核调度记录" : "确认下发智能调度指令"}
+          </button>
+        `;
+        drawer.classList.add("open");
+        document.getElementById("confirmDispatchBtn").addEventListener("click", () => {
+          state.tasks.unshift({
+            id: `TASK${Date.now().toString().slice(-6)}`,
+            title: `${item.zone} · 人工确认下发`,
+            zone: `${item.unit} → ${item.zone}`,
+            status: "active",
+            time: document.getElementById("clockTime").textContent.slice(0, 5)
+          });
+          showToast(`已向 ${item.zone} 下发安全调度指令`);
+          drawer.classList.remove("open");
+          renderAll();
+        });
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toastBox");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      // --- 9. View Switching (live / five / bench) ---
+      function switchView(view) {
+        state.activeView = view;
+        document.getElementById("tabLive").classList.toggle("active", view === "live");
+        document.getElementById("tabFive").classList.toggle("active", view === "five");
+        document.getElementById("tabBench").classList.toggle("active", view === "bench");
+        document.getElementById("fiveView").classList.toggle("visible", view === "five");
+        document.getElementById("benchOverlay").classList.toggle("visible", view === "bench");
+        if (view === "five") setTimeout(renderFiveResults, 40);
+        if (view === "bench") setTimeout(renderBenchmarkTable, 40);
+      }
+
+      document.querySelectorAll("#benchCityTabs .bench-city-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#benchCityTabs .bench-city-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeBenchCity = btn.dataset.bcity;
+          renderBenchmarkTable();
+        });
+      });
+
+      document.getElementById("tabLive").addEventListener("click", () => switchView("live"));
+      document.getElementById("tabFive").addEventListener("click", () => switchView("five"));
+      document.getElementById("tabBench").addEventListener("click", () => switchView("bench"));
+      document.getElementById("closeFiveBtn").addEventListener("click", () => switchView("live"));
+      document.getElementById("closeBenchBtn").addEventListener("click", () => switchView("live"));
+
+      // --- 10. Controls & Stress-Test Wiring ---
+      document.getElementById("coldStartChk").addEventListener("change", (e) => {
+        state.coldStart = e.target.checked;
+        document.getElementById("coldStartLabel").classList.toggle("checked", state.coldStart);
+        renderAll();
+        showToast(state.coldStart ? "已开启跨城冷启动（均匀驻防起步）" : "已恢复目标城历史权重初始化");
+      });
+
+      document.getElementById("surgeChk").addEventListener("change", (e) => {
+        state.surgeMode = e.target.checked;
+        document.getElementById("surgeLabel").classList.toggle("checked", state.surgeMode);
+        renderAll();
+        if (state.surgeMode) {
+          const target = getCityIncidents().find((x) => x.isSurgeTarget);
+          if (target) map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), 11), { duration: 0.7 });
+          showToast(`已向非中心区 ${target ? target.zone : ""} 注入 4.5× 突发热点涌浪`);
+        } else {
+          showToast("已关闭 4.5× 突发涌浪压力测试");
+        }
+      });
+
+      document.getElementById("leftToggleBtn").addEventListener("click", () => {
+        state.leftCollapsed = !state.leftCollapsed;
+        document.getElementById("leftRail").classList.toggle("is-collapsed", state.leftCollapsed);
+        document.getElementById("leftToggleBtn").textContent = state.leftCollapsed ? "»" : "«";
+      });
+
+      document.getElementById("rightToggleBtn").addEventListener("click", () => {
+        state.rightCollapsed = !state.rightCollapsed;
+        document.getElementById("rightRail").classList.toggle("is-collapsed", state.rightCollapsed);
+        document.getElementById("rightToggleBtn").textContent = state.rightCollapsed ? "«" : "»";
+      });
+
+      document.querySelectorAll("#citySwitcher .city-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#citySwitcher .city-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.city = btn.dataset.city;
+          state.riskFilter = null;
+          state.stageFilter = null;
+          state.selectedId = null;
+          document.getElementById("detailDrawer").classList.remove("open");
+          const cfg = CITY_DATA[state.city];
+          map.flyTo(cfg.center, cfg.zoom, { duration: 0.7 });
+          renderAll();
+          showToast(`已切换至 ${cfg.name}`);
+        });
+      });
+
+      document.querySelectorAll("#algoPills .algo-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll("#algoPills .algo-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          state.algo = pill.dataset.algo;
+          renderAll();
+          showToast(`已切换策略：${pill.textContent}`);
+        });
+      });
+
+      document.getElementById("fleetSlider").addEventListener("input", (e) => {
+        state.fleet = Number(e.target.value);
+        document.getElementById("fleetCountText").textContent = state.fleet;
+        renderAll();
+      });
+
+      document.getElementById("ttaToggleWrap").addEventListener("click", () => {
+        state.tta = !state.tta;
+        document.getElementById("ttaTrack").classList.toggle("on", state.tta);
+        renderAll();
+        showToast(state.tta ? "已开启 DA-TTA 在线测试时适应" : "已关闭 DA-TTA（冻结主干）");
+      });
+
+      document.getElementById("resetRiskFilterBtn").addEventListener("click", () => { state.riskFilter = null; renderAll(); });
+      document.getElementById("resetStageFilterBtn").addEventListener("click", () => { state.stageFilter = null; renderAll(); });
+      document.getElementById("searchBtn").addEventListener("click", () => { state.searchQuery = document.getElementById("searchInput").value.trim(); renderAll(); });
+      document.getElementById("searchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { state.searchQuery = e.target.value.trim(); renderAll(); } });
+
+      document.getElementById("refreshSimBtn").addEventListener("click", () => {
+        renderAll();
+        showToast("已按当前压测配置重置 CPU 实时推演");
+      });
+
+      document.getElementById("basemapToggleBtn").addEventListener("click", (e) => {
+        const mapEl = document.getElementById("leafletMap");
+        map.removeLayer(terrainTiles);
+        map.removeLayer(darkTiles);
+        map.removeLayer(darkRefTiles);
+        map.removeLayer(lightTiles);
+        map.removeLayer(lightRefTiles);
+        mapEl.classList.remove("terrain-dark-mode", "dark-gray-mode");
+
+        if (state.basemap === "terrain") {
+          darkTiles.addTo(map);
+          darkRefTiles.addTo(map);
+          mapEl.classList.add("dark-gray-mode");
+          state.basemap = "dark";
+          e.target.textContent = "极简暗灰";
+        } else if (state.basemap === "dark") {
+          lightTiles.addTo(map);
+          lightRefTiles.addTo(map);
+          state.basemap = "light";
+          e.target.textContent = "浅灰指挥";
+        } else {
+          terrainTiles.addTo(map);
+          mapEl.classList.add("terrain-dark-mode");
+          state.basemap = "terrain";
+          e.target.textContent = "暗夜地形";
+        }
+      });
+
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => {
+        document.getElementById("detailDrawer").classList.remove("open");
+      });
+
+      const replaySlider = document.getElementById("replaySlider");
+      const replayBtn = document.getElementById("replayPlayBtn");
+      function updateReplaySlot(hr) {
+        state.replayHour = hr;
+        replaySlider.value = hr;
+        document.getElementById("replaySlotText").textContent = `${String(hr).padStart(2, "0")}:00`;
+        renderAll();
+      }
+      replaySlider.addEventListener("input", (e) => updateReplaySlot(Number(e.target.value)));
+      replayBtn.addEventListener("click", () => {
+        state.replayPlaying = !state.replayPlaying;
+        replayBtn.textContent = state.replayPlaying ? "⏸ 暂停" : "▶ 回放";
+        if (state.replayPlaying) {
+          clearInterval(state.replayTimer);
+          state.replayTimer = setInterval(() => updateReplaySlot((state.replayHour + 1) % 24), 1400);
+        } else {
+          clearInterval(state.replayTimer);
+        }
+      });
+
+      renderFiveResults();
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
