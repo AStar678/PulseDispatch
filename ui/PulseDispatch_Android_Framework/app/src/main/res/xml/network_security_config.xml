@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <!-- 允许本地开发/局域网 HTTP 访问电脑上运行的 FastAPI (uvicorn) -->
-    <base-config cleartextTrafficPermitted="true" />
-</network-security-config>
